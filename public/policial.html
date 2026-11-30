@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Base de datos PONAL | Medellín RP</title>
+<style>
+:root{--bg:#0a0a0a;--panel:rgba(20,20,20,.72);--line:rgba(255,255,255,.10);--text:#fff;--muted:#a1a1a1;--accent:#d4d4d4;--g:#2fbf86;--gd:#0d8f5c;--red:#e5484d;--shadow:0 30px 100px rgba(0,0,0,.6)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;color:var(--text);background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;display:flex;flex-direction:column;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.07),transparent 40%),radial-gradient(circle at 80% 80%,rgba(47,191,134,.07),transparent 40%);background-size:200% 200%;animation:fondoMover 20s ease infinite}
+@keyframes fondoMover{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+@keyframes aparecer{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(47,191,134,.45)}70%{box-shadow:0 0 0 14px rgba(47,191,134,0)}100%{box-shadow:0 0 0 0 rgba(47,191,134,0)}}
+
+/* Iconos propios (SVG dibujados, heredan el color del texto) */
+.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em;flex:none}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 28px;border-bottom:1px solid var(--line);background:rgba(10,10,10,.7);backdrop-filter:blur(20px);position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:12px;line-height:1.25;letter-spacing:.04em}
+.logo small{display:block;font-weight:600;color:var(--muted);font-size:10px;letter-spacing:.02em}
+.logo-img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 4px 10px #000a)}
+.logo-fb{display:none;width:44px;height:44px;place-items:center;border-radius:12px;border:1px solid var(--line);background:#111;color:var(--g)}
+.logo-fb .ic{width:24px;height:24px}
+.topbar nav{display:flex;gap:4px}
+.topbar nav a{color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.06em;text-decoration:none;cursor:pointer;padding:9px 15px;border-radius:999px;transition:all .25s}
+.topbar nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+main{flex:1;width:min(1100px,calc(100% - 28px));margin:26px auto}
+.view{display:none}.view.on{display:block;animation:aparecer .7s ease both}
+[hidden]{display:none!important}
+
+.glass{border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:var(--shadow);backdrop-filter:blur(20px)}
+
+/* Bienvenida */
+.welcome{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+.menu{padding:18px;display:grid;gap:10px}
+.menu h3{color:var(--muted);font-size:11px;letter-spacing:.2em;margin-bottom:4px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:15px 14px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:all .3s}
+.menu button:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12);transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,255,255,.08)}
+.menu button.alert .ic{color:var(--red)}
+.menu button .ic{width:20px;height:20px}
+.hello{position:relative;overflow:hidden;padding:46px 36px;min-height:280px;display:grid;align-content:center;gap:12px}
+.hello .big{position:absolute;right:-30px;top:50%;width:280px;height:280px;transform:translateY(-50%);opacity:.12;object-fit:contain;pointer-events:none}
+.hello .chip{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid rgba(47,191,134,.4);border-radius:999px;background:rgba(47,191,134,.1);color:var(--g);font-size:12px;font-weight:800;letter-spacing:.04em;animation:flotar 4.5s ease-in-out infinite}
+.hello h1{font-size:clamp(28px,4.5vw,44px);line-height:1.05;letter-spacing:-.04em;font-weight:900;position:relative}
+.hello p{color:var(--muted);font-size:15px;line-height:1.6;max-width:52ch;position:relative}
+
+/* Base de datos */
+.panel{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 22px}
+.panel h2{font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.search{display:flex;gap:8px}
+.search input{width:270px;padding:11px 16px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:rgba(255,255,255,.05);color:#fff;font:inherit;outline:none;transition:border-color .2s}
+.search input::placeholder{color:#7d7d7d}
+.search input:focus{border-color:rgba(255,255,255,.5)}
+.btn,.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:11px 22px;color:#fff;background:rgba(255,255,255,.07);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s}
+.btn:hover,.b:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.14);transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,255,255,.08)}
+.b.red{border-color:rgba(229,72,77,.5);background:rgba(229,72,77,.18);color:#ff9a9d}
+.b.red:hover{background:rgba(229,72,77,.32);box-shadow:0 12px 30px rgba(229,72,77,.2)}
+.b.green{border-color:rgba(47,191,134,.5);background:rgba(47,191,134,.15);color:var(--g)}
+
+.db{display:grid;grid-template-columns:250px 1fr;gap:16px;margin-top:16px}
+.side{padding:22px 16px;align-self:start}
+.avatar{width:132px;height:132px;margin:0 auto 12px;border-radius:50%;background:#161616;display:grid;place-items:center;color:#555;overflow:hidden;border:2px solid rgba(255,255,255,.25);box-shadow:0 10px 30px #000a}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar .ic{width:56px;height:56px}
+.who{text-align:center;margin-bottom:14px}
+.who b{display:block;font-size:15px;letter-spacing:-.01em}
+.who span{display:inline-block;margin-top:7px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--accent);font-size:10px;font-weight:700}
+.side dl div{padding:9px 0;border-top:1px solid var(--line)}
+.side dt{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.side dd{margin-top:3px;font-weight:600;word-break:break-word}
+.sections{padding:18px 20px;overflow-x:auto}
+.sec{margin-bottom:20px}
+.sec h4{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent)}
+.sec h4 .ic{color:var(--g)}
+.badge{margin-left:auto;font-size:10px;padding:3px 12px;border-radius:999px;font-weight:800;color:var(--g);border:1px solid rgba(47,191,134,.4);background:rgba(47,191,134,.1)}
+.badge.bad{color:#ff9a9d;border-color:rgba(229,72,77,.5);background:rgba(229,72,77,.15)}
+.badge:empty{display:none}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{background:rgba(255,255,255,.08);color:var(--accent);padding:9px 10px;text-align:center;font-weight:700;font-size:10px;letter-spacing:.08em}
+td{padding:9px 10px;text-align:center;border-top:1px solid var(--line);color:#e8e8e8}
+tbody tr:hover td{background:rgba(255,255,255,.04)}
+td.empty{color:#707070}
+.obs{border:1px dashed rgba(255,255,255,.2);border-radius:12px;padding:12px;min-height:50px;color:#d8d8d8;background:rgba(0,0,0,.2)}
+.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:24px 0 6px}
+.msg{text-align:center;color:var(--muted);margin-top:8px;min-height:18px}
+
+/* Radio: carpeta de canales */
+.carpeta{margin-top:16px}
+.pestania{display:inline-flex;align-items:center;gap:10px;padding:11px 26px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,rgba(47,191,134,.24),rgba(47,191,134,.08));color:var(--g);font-weight:900;letter-spacing:.14em;font-size:12px;position:relative;top:1px;text-transform:uppercase}
+.pestania .ic{width:18px;height:18px}
+.carpeta-cuerpo{border:1px solid var(--line);border-top:0;border-radius:0 22px 22px 22px;background:var(--panel);backdrop-filter:blur(20px);box-shadow:var(--shadow);padding:22px}
+.carpeta-cuerpo > p{color:var(--muted);margin-bottom:16px;font-size:13px;line-height:1.6}
+.canales{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}
+.canal-card{display:grid;gap:10px;align-content:start;text-align:left;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;background:rgba(255,255,255,.05);color:#fff;font:inherit;cursor:pointer;transition:all .3s}
+.canal-card:hover{transform:translateY(-4px);border-color:rgba(47,191,134,.55);background:rgba(47,191,134,.1);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.cc-top{display:flex;align-items:center;gap:12px}
+.cc-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(47,191,134,.15);border:1px solid rgba(47,191,134,.4);color:var(--g);flex:none}
+.cc-ic .ic{width:21px;height:21px}
+.cc-txt b{display:block;font-size:14px;letter-spacing:-.01em}
+.cc-txt small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.cc-estado{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--g)}
+.cc-estado i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pulso 1.6s infinite}
+.cc-entrar{font-size:10px;font-weight:800;letter-spacing:.14em;color:#fff;opacity:.65}
+
+/* Radio: canal activo */
+.canal-activo{display:grid;gap:16px;margin-top:16px}
+.canal-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 22px}
+.canal-hd h3{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800}
+.canal-hd h3 > span{display:block}
+.canal-hd h3 small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:3px;letter-spacing:.02em}
+.chip-live{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;border:1px solid rgba(47,191,134,.45);background:rgba(47,191,134,.12);color:var(--g);font-size:11px;font-weight:800;letter-spacing:.05em}
+.chip-live .punto{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pulso 1.6s infinite}
+.canal-cuerpo{padding:20px 22px}
+.sec-tit{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--accent);margin-bottom:14px}
+.sec-tit .ic{color:var(--g);width:17px;height:17px}
+.conectados{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.oficial{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.04);transition:all .3s}
+.oficial .oa{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgba(47,191,134,.16);border:1px solid rgba(47,191,134,.4);color:var(--g);flex:none}
+.oficial b{display:block;font-size:13px;letter-spacing:-.01em}
+.oficial small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.oficial.tu{border-color:rgba(47,191,134,.5);background:rgba(47,191,134,.08)}
+.oficial.hablando{border-color:rgba(47,191,134,.85);box-shadow:0 0 18px rgba(47,191,134,.3)}
+.oficial.hablando .oa{animation:latido 1.3s infinite}
+.oficial.hablando small{color:var(--g);font-weight:800}
+.barra{display:flex;align-items:stretch;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.mic-btn{position:relative;display:grid;justify-items:center;gap:7px;min-width:250px;padding:18px 30px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:all .18s}
+.mic-btn .ic{width:34px;height:34px}
+.mic-btn span{font-size:14px}
+.mic-btn small{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.mic-btn:hover{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.12)}
+.mic-btn.on{border-color:rgba(47,191,134,.95);background:rgba(47,191,134,.22);color:#d5fff2;box-shadow:0 0 38px rgba(47,191,134,.5);transform:scale(1.03)}
+.mic-btn.on small{color:#9ff0d2}
+.mic-btn.on::after{content:"";position:absolute;inset:-7px;border-radius:26px;border:2px solid rgba(47,191,134,.65);animation:latido 1.3s infinite;pointer-events:none}
+.barra .b{align-self:center}
+
+/* Boton Volver (reemplaza el menu de arriba INICIO/DASHBOARD/RADIO) */
+.volver{display:none;align-items:center;gap:9px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:10px 22px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:800;font-size:12px;letter-spacing:.05em;cursor:pointer;transition:all .25s}
+.volver:hover{border-color:rgba(47,191,134,.6);background:rgba(47,191,134,.15);color:#c9ffe9;transform:translateX(-5px);box-shadow:0 12px 30px rgba(47,191,134,.18)}
+.volver.on{display:inline-flex;animation:deslizar .4s ease backwards}
+@keyframes deslizar{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* Animaciones de entrada (stagger) */
+.canal-card{animation:aparecer .55s ease backwards}
+.oficial{animation:aparecer .45s ease backwards}
+.menu button{animation:aparecer .5s ease backwards}
+.menu button:nth-child(2){animation-delay:.06s}
+.menu button:nth-child(3){animation-delay:.12s}
+.menu button:nth-child(4){animation-delay:.18s}
+.hello h1{animation:aparecer .6s .08s backwards}
+.hello p{animation:aparecer .6s .16s backwards}
+.pestania{animation:aparecer .5s ease backwards}
+.carpeta-cuerpo{animation:aparecer .6s .1s backwards}
+.view.on .side{animation:aparecer .55s .05s backwards}
+.view.on .sections{animation:aparecer .55s .12s backwards}
+.view.on .sec{animation:aparecer .5s ease backwards}
+.view.on .sec:nth-child(1){animation-delay:.16s}
+.view.on .sec:nth-child(2){animation-delay:.22s}
+.view.on .sec:nth-child(3){animation-delay:.28s}
+.view.on .sec:nth-child(4){animation-delay:.34s}
+.view.on .sec:nth-child(5){animation-delay:.4s}
+
+footer{padding:18px 20px 26px;text-align:center;font-size:11px;line-height:1.7;color:#7d7d7d;border-top:1px solid var(--line)}
+
+/* Modales */
+.modal{display:none;position:fixed;inset:0;z-index:50;place-items:center;padding:16px;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.modal.open{display:grid}
+.card{position:relative;width:min(540px,100%);max-height:92vh;overflow:auto;padding:26px;border:1px solid var(--line);border-radius:22px;background:#121212;box-shadow:var(--shadow);animation:aparecer .35s ease both}
+.card.wide{width:min(900px,100%)}
+.card h2{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.card p{margin-bottom:14px;color:var(--muted)}
+.card form{display:grid;gap:10px}
+.card input:not([type=checkbox]):not([type=file]){padding:11px 14px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:inherit}
+.card img{display:block;width:100%;border:1px solid var(--line);border-radius:12px}
+/* Rastreador de oficiales (mapa ER:LC Tools + Leaflet) */
+#rastreo-mapa{height:min(58vh,430px);border:1px solid var(--line);border-radius:14px;background:#0b1220;overflow:hidden}
+#rastreo-mapa .leaflet-container{background:#0b1220;font:inherit;color:#fff}
+.rastreo-fila{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.rastreo-tag{flex:none;font-size:10px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:rgba(47,191,134,.16);color:#7ff0c2;border:1px solid rgba(47,191,134,.4)}
+.rastreo-tag.yo{background:rgba(255,209,102,.16);color:#ffd166;border-color:rgba(255,209,102,.45)}
+.rastreo-tag.unidad{background:rgba(255,255,255,.08);color:#ddd;border-color:var(--line);margin-left:6px}
+/* Cámaras de la ciudad (capa ER:LC Tools) */
+#rastreo-camaras.on{background:rgba(47,191,134,.22);border-color:rgba(47,191,134,.65);color:#7ff0c2}
+.cam-ic{width:22px;height:22px;border-radius:50%;border:2px solid var(--cam,#5fd0c0);background:rgba(7,9,12,.88);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.65)}
+.cam-ic i{font-style:normal;font-size:10px;line-height:1;color:var(--cam,#5fd0c0)}
+/* Cerrar: X dibujada con CSS */
+.x{position:absolute;right:14px;top:14px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.08);cursor:pointer}
+.x::before,.x::after{content:"";position:absolute;left:9px;top:15px;width:14px;height:2px;border-radius:2px;background:#fff}
+.x::before{transform:rotate(45deg)}.x::after{transform:rotate(-45deg)}
+.x:hover{background:rgba(255,255,255,.18)}
+.delitos{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:rgba(0,0,0,.25)}
+.delitos label{display:flex;gap:10px;align-items:center;padding:7px 8px;cursor:pointer;border-radius:8px;color:#ddd}
+.delitos label:hover{background:rgba(255,255,255,.07)}
+.delitos input{accent-color:#e5484d}
+.evid{display:grid;gap:6px;margin-top:12px;color:var(--accent);font-weight:600}
+.evid span{display:flex;align-items:center;gap:8px}
+.evid input{color:var(--muted)}
+.item{border-left:3px solid var(--g);background:rgba(255,255,255,.05);border-radius:10px;padding:11px 13px;margin-top:9px;line-height:1.7}
+.item .ic{width:15px;height:15px;color:var(--muted)}
+@media(max-width:760px){.welcome,.db{grid-template-columns:1fr}.topbar{flex-direction:column;gap:8px;padding:12px}.search,.search input{width:100%}.mic-btn{min-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- Biblioteca de iconos propios -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></symbol>
+  <symbol id="i-siren" viewBox="0 0 24 24"><path d="M6 17v-4a6 6 0 0 1 12 0v4"/><path d="M4 17h16v4H4z"/><path d="M12 2v2M4.5 5.5L6 7M19.5 5.5L18 7"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8.5l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.8 5.4-1.8 6 0M14 10h4M14 14h4"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 15v-4l2-5h10l2 5v4"/><path d="M3 15h18v4H3z"/><path d="M5 11h14M7 19v2M17 19v2"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M6 21h12M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.8 12.2-3.8 13 0"/><circle cx="17.5" cy="9.5" r="2.6"/><path d="M17.5 13.5c2.6.2 4.3 1.7 4.7 4"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="logo">
+    <img class="logo-img" src="https://cdn.discordapp.com/attachments/1537889409494556763/1570216558054346863/image-removebg-preview_4.png?ex=6af649a0&is=6af4f820&hm=52bd5bd52a292c2ddf9c4068596c2f9ff254236cef779b6edf60efef417c719c&" alt="Logo Policía" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" />
+    <span class="logo-fb"><svg class="ic"><use href="#i-shield"/></svg></span>
+    <span>FUERZA PÚBLICA DE COLOMBIA<small>Medellín RP · ER:LC</small></span>
+  </div>
+  <button class="volver" id="volver-top" type="button"><svg class="ic"><use href="#i-back"/></svg>Volver</button>
+</header>
+
+<main>
+  <!-- BIENVENIDA -->
+  <section id="v-inicio" class="view on">
+    <div class="welcome">
+      <aside class="glass menu">
+        <h3>MENÚ DEL OFICIAL</h3>
+        <button id="go-radio" type="button"><svg class="ic"><use href="#i-radio"/></svg>Ir a la radio</button>
+        <button id="go-alertas" class="alert" type="button"><svg class="ic"><use href="#i-siren"/></svg>Alertas</button>
+        <button id="go-rastreo" type="button"><svg class="ic"><use href="#i-pin"/></svg>Rastreador de oficiales</button>
+        <button id="go-db" type="button"><svg class="ic"><use href="#i-db"/></svg>Buscar en la base de datos</button>
+      </aside>
+      <div class="glass hello">
+        <img class="big" alt="" src="https://cdn.discordapp.com/attachments/1537889409494556763/1570216558054346863/image-removebg-preview_4.png?ex=6af649a0&is=6af4f820&hm=52bd5bd52a292c2ddf9c4068596c2f9ff254236cef779b6edf60efef417c719c&" onerror="this.remove()" />
+        <span class="chip"><svg class="ic"><use href="#i-check"/></svg>Oficial autorizado</span>
+        <h1 id="saludo">Bienvenido oficial</h1>
+        <p>Policía Metropolitana del Valle de Aburrá. Elige una opción del menú para revisar las alertas, comunicarte por radio o consultar ciudadanos y antecedentes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BASE DE DATOS -->
+  <section id="v-db" class="view">
+    <div class="glass panel">
+      <h2><svg class="ic"><use href="#i-shield"/></svg>Base de datos PONAL</h2>
+      <form class="search" id="form-busqueda">
+        <input id="nuip" autocomplete="off" placeholder="Cédula, placa o nombre del ciudadano" required />
+        <button class="btn" type="submit"><svg class="ic"><use href="#i-search"/></svg>Buscar</button>
+      </form>
+    </div>
+
+    <div class="db">
+      <aside class="glass side">
+        <div class="avatar" id="foto"><svg class="ic"><use href="#i-user"/></svg></div>
+        <div class="who"><b id="w-nombre">Sin consultar</b><span id="w-doc">Número de documento</span></div>
+        <dl id="datos"></dl>
+      </aside>
+
+      <div class="glass sections">
+        <div class="sec"><h4><svg class="ic"><use href="#i-id"/></svg>LICENCIA</h4>
+          <table><thead><tr><th>LICENCIA DE CONDUCIR</th><th>CATEGORIA</th><th>FECHA DE EXPEDICION</th><th>RESTRICCIONES</th></tr></thead>
+          <tbody id="t-licencia"></tbody></table></div>
+        <div class="sec"><h4><svg class="ic"><use href="#i-car"/></svg>VEHICULOS</h4>
+          <table><thead><tr><th>NOMBRE</th><th>PLACA</th><th>COLOR</th></tr></thead>
+          <tbody id="t-vehiculos"></tbody></table></div>
+        <div class="sec"><h4><svg class="ic"><use href="#i-scale"/></svg>ANTECEDENTES <span class="badge" id="b-ant"></span></h4>
+          <table><thead><tr><th>ANTECEDENTES</th><th>TIEMPO</th><th>AGENTE</th><th>FECHA DE REGISTRO</th></tr></thead>
+          <tbody id="t-antecedentes"></tbody></table></div>
+        <div class="sec"><h4><svg class="ic"><use href="#i-money"/></svg>MULTAS</h4>
+          <table><thead><tr><th>ARTICULOS</th><th>PLACA</th><th>VALOR</th><th>AGENTE</th><th>FECHA DE REGISTRO</th></tr></thead>
+          <tbody id="t-multas"></tbody></table></div>
+        <div class="sec"><h4><svg class="ic"><use href="#i-note"/></svg>OBSERVACIONES</h4><div class="obs" id="d-obs">—</div></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="b green" id="b-cedula" type="button"><svg class="ic"><use href="#i-id"/></svg>Ver cédula</button>
+      <button class="b red" id="b-arrestar" type="button"><svg class="ic"><use href="#i-scale"/></svg>Arrestar</button>
+    </div>
+    <div class="msg" id="msg-db"></div>
+  </section>
+
+  <!-- RADIO -->
+  <section id="v-radio" class="view">
+    <div class="glass panel"><h2><svg class="ic"><use href="#i-radio"/></svg>Radio policial</h2></div>
+
+    <!-- Carpeta con las 10 radios -->
+    <div id="carpeta" class="carpeta">
+      <div class="pestania"><svg class="ic"><use href="#i-radio"/></svg>Radio Fuerza Pública de Colombia</div>
+      <div class="carpeta-cuerpo">
+        <p><b>10 radios oficiales de Medellín en vivo.</b> Los conectados salen de la base de datos real: quien entra aparece al instante y se desconecta solo si cierra la página. Entra a una para ver los oficiales conectados en vivo, mantener presionado el micrófono para hablar o salir de la radio.</p>
+        <div class="canales" id="canales"></div>
+      </div>
+    </div>
+
+    <!-- Canal activo -->
+    <div id="canal-activo" class="canal-activo" hidden>
+      <div class="glass canal-hd">
+        <h3><svg class="ic"><use href="#i-radio"/></svg><span><span id="canal-nombre">—</span><small id="canal-desc">—</small></span></h3>
+        <span class="chip-live"><span class="punto"></span><span id="canal-cuenta">0</span> conectados</span>
+      </div>
+      <div class="glass canal-cuerpo">
+        <h4 class="sec-tit"><svg class="ic"><use href="#i-users"/></svg>OFICIALES CONECTADOS</h4>
+        <div class="conectados" id="conectados"></div>
+        <div class="barra">
+          <button class="mic-btn" id="btn-mic" type="button">
+            <svg class="ic"><use href="#i-mic"/></svg>
+            <span id="mic-txt">Mantén presionado para hablar</span>
+            <small>La primera vez el navegador pedirá permiso; tu voz se escucha en todo el canal</small>
+          </button>
+          <button class="b red" id="btn-salir" type="button"><svg class="ic"><use href="#i-exit"/></svg>Salir de la radio</button>
+        </div>
+        <div class="msg" id="mic-estado">Micrófono apagado.</div>
+        <div class="msg" id="radio-msg"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Este es un proyecto de rol para uso exclusivo en la comunidad Medellín RP (ER:LC).<br>
+  No representa a la Policía Nacional de Colombia ni a ninguna entidad real; es una recreación ficticia con fines de entretenimiento.
+</footer>
+
+<!-- Modales -->
+<div id="m-cedula" class="modal"><div class="card wide">
+  <button class="x" data-close="m-cedula" type="button" aria-label="Cerrar"></button>
+  <h2 id="cedula-titulo"><svg class="ic"><use href="#i-id"/></svg>Cédula ciudadana</h2>
+  <img id="cedula-img" alt="Cédula ciudadana" />
+  <div class="msg" id="cedula-msg"></div>
+</div></div>
+
+<div id="m-alertas" class="modal"><div class="card">
+  <button class="x" data-close="m-alertas" type="button" aria-label="Cerrar"></button>
+  <h2><svg class="ic" style="color:var(--red)"><use href="#i-siren"/></svg>Alertas activas</h2>
+  <p>Alertas vigentes del sistema policial.</p>
+  <div id="alertas-list"></div>
+</div></div>
+
+<div id="m-rastreo" class="modal"><div class="card wide">
+  <button class="x" data-close="m-rastreo" type="button" aria-label="Cerrar"></button>
+  <h2><svg class="ic"><use href="#i-pin"/></svg>Rastreador de oficiales</h2>
+  <p>Posiciones en vivo del servidor de ER:LC: solo los equipos de policía, actualizadas cada 5 segundos. Mapa y datos © ER:LC Tools (uso de herramientas).</p>
+  <div id="rastreo-mapa"></div>
+  <div id="rastreo-lista" style="margin-top:12px"></div>
+  <div class="msg" id="rastreo-msg">Abriendo rastreo...</div>
+  <div class="actions" style="margin:12px 0 0">
+    <button class="b" id="rastreo-camaras" type="button"><svg class="ic"><use href="#i-camera"/></svg>Cámaras de la ciudad</button>
+    <button class="b" id="rastreo-actualizar" type="button"><svg class="ic"><use href="#i-search"/></svg>Actualizar ahora</button>
+    <button class="b" data-close="m-rastreo" type="button">Cerrar</button>
+  </div>
+</div></div>
+
+<div id="m-arresto" class="modal"><div class="card">
+  <button class="x" data-close="m-arresto" type="button" aria-label="Cerrar"></button>
+  <h2><svg class="ic"><use href="#i-scale"/></svg>Registrar arresto</h2>
+  <p id="arresto-quien"></p>
+  <div class="delitos" id="delitos"></div>
+  <label class="evid"><span><svg class="ic"><use href="#i-camera"/></svg>Evidencia fotográfica (máx. 8 MB)</span>
+    <input id="evidencia" type="file" accept="image/png,image/jpeg,image/webp" />
+  </label>
+  <div class="actions" style="margin:16px 0 0">
+    <button class="b" data-close="m-arresto" type="button">Cancelar</button>
+    <button class="b red" id="confirmar-arresto" type="button">Confirmar arresto</button>
+  </div>
+  <div class="msg" id="arresto-msg"></div>
+</div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val = v => (v === undefined || v === null || v === "" ? "—" : esc(v));
+/* Fechas en hora de Colombia (America/Bogota): el registro viene en ISO con Z
+   y en la tabla se veía crudo ("2026-11-14T01:27:55.126Z"). */
+function fechaBogota(v){
+  if (v === undefined || v === null || v === "") return "";
+  const s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)){ const [y,m,d] = s.split("-"); return `${d}/${m}/${y}`; }
+  const f = new Date(v);
+  if (!Number.isFinite(f.getTime())) return s;
+  return f.toLocaleString("es-CO", { timeZone: "America/Bogota", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+/* Tiempo de prisión: el bot guarda prisionSegundos (algunos registros antiguos traen "tiempo"). */
+const tiempoPrision = r => r.tiempo || (Number(r.prisionSegundos) > 0 ? `${Math.ceil(Number(r.prisionSegundos) / 60)} min` : null);
+const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+let ciudadano = null;
+let miNombre = "";
+let miDiscordId = "";
+
+const DELITOS = [
+"AC-01 — Homicidio simple","AC-02 — Homicidio culposo","AC-03 — Lesiones personales graves","AC-04 — Lesiones leves",
+"AC-05 — Amenazas de muerte","AC-2.1 — Intento de homicidio","AC-06 — Hurto simple","AC-07 — Hurto calificado",
+"AC-08 — Estafa","AC-09 — Daño en bien ajeno","AC-10 — Extorsión","AC-11 — Secuestro simple",
+"AC-12 — Privación ilegal de la libertad","AC-13 — Amenaza","AC-14 — Chantaje","AC-15 — Acoso",
+"AC-16 — Porte ilegal de armas","AC-17 — Fabricación o tráfico de armas","AC-18 — Explosivos no autorizados",
+"AC-19 — Concierto para delinquir","AC-20 — Perturbación del orden público","AC-21 — Cohecho (soborno)",
+"AC-22 — Peculado","AC-23 — Abuso de autoridad","AC-24 — Prevaricato","AC-25 — Falsedad en documento público",
+"AC-26 — Conducción en estado de embriaguez","AC-27 — Transporte de contrabando","AC-28 — Conducción temeraria",
+"AC-29 — Fuga en accidente de tránsito","AC-29.1 — Fuga de la justicia","AC-30 — Transporte ilegal de armas o drogas",
+"AC-31 — Tráfico de estupefacientes","AC-32 — Porte de estupefacientes","AC-32.1 — Porte de prendas militares",
+"AC-33 — Cultivo ilícito","AC-34 — Distribución de drogas","AC-35 — Consumo en vía pública",
+"AC-36 — Acceso no autorizado a sistemas","AC-37 — Hurto de datos personales","AC-38 — Estafa electrónica",
+"AC-39 — Daño informático","AC-40 — Suplantación de identidad","AC-41 — Desacato a la autoridad",
+"AC-42 — Fuga de presos","AC-43 — Obstrucción a la justicia","AC-44 — Soborno a testigos","AC-45 — Asociación ilícita"
+];
+$("#delitos").innerHTML = DELITOS.map(d => `<label><input type="checkbox" value="${esc(d)}"> ${esc(d)}</label>`).join("");
+
+/* Navegación */
+function ir(v){
+  document.querySelectorAll(".view").forEach(e => e.classList.remove("on"));
+  $("#v-" + v).classList.add("on");
+  $("#volver-top").classList.toggle("on", v !== "inicio");
+  if (v === "radio") arrancarEncuesta(); else pararEncuesta();
+}
+$("#volver-top").onclick = () => { if (radioActual) salirRadio(); ir("inicio"); };
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $("#" + b.dataset.close).classList.remove("open")));
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
+$("#go-db").onclick = () => ir("db");
+$("#go-radio").onclick = () => ir("radio");
+
+/* Sesión */
+async function init(){
+  const a = await fetch("/api/usuario", { cache: "no-store" });
+  if (!a.ok) { location.href = "/iniciar-seccion.html"; return; }
+  const ad = await a.json();
+  if (!ad.policialAutorizado) {
+    document.body.innerHTML = '<main><h1>Acceso denegado</h1><p>No tienes uno de los roles policiales autorizados.</p><a href="/dashboard-user.html" style="color:#fff">Volver</a></main>';
+    return;
+  }
+  const u = ad.usuario || {};
+  miNombre = String(u.nombre || u.username || "").trim();
+  miDiscordId = String(u.id || "");
+  $("#saludo").textContent = "Bienvenido oficial " + (miNombre || "");
+}
+
+/* Alertas */
+async function cargarAlertas(){
+  $("#m-alertas").classList.add("open");
+  const l = $("#alertas-list"); l.innerHTML = '<div class="msg">Cargando alertas...</div>';
+  try {
+    const r = await fetch("/api/policial/alertas", { cache: "no-store" });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "No se pudieron cargar las alertas.");
+    l.innerHTML = d.alertas?.length
+      ? d.alertas.map(a => `<div class="item"><b>${esc(a.tipoLabel || a.tipo || "Alerta")}</b><br>${ic("pin")} Código postal: ${val(a.codigoPostal)}<br>${ic("note")} ${esc(a.descripcion || "Sin descripción")}<br><small>${ic("clock")} ${esc(a.restanteMinutos ?? "")} minutos restantes</small></div>`).join("")
+      : '<div class="msg">No hay alertas activas.</div>';
+  } catch (err) { l.innerHTML = `<div class="msg">${esc(err.message)}</div>`; }
+}
+$("#go-alertas").onclick = cargarAlertas;
+
+/* Rastreador de oficiales: mapa de ER:LC Tools + posiciones en vivo de ER:LC */
+const TILES_ERLC = "https://erlc-tools.com/map-tiles/summer/z{z}/{x}_{y}.webp";
+const RASTREO = { mapa: null, capa: null, cargando: null, temporizador: null };
+
+function cargarLeaflet(){
+  if (window.L) return Promise.resolve();
+  if (RASTREO.cargando) return RASTREO.cargando;
+  RASTREO.cargando = new Promise((ok, mal) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+    js.onload = ok;
+    js.onerror = () => mal(new Error("No se pudo cargar el mapa (Leaflet). Revisa tu conexión a internet."));
+    document.head.appendChild(js);
+  });
+  return RASTREO.cargando;
+}
+
+async function crearMapaRastreo(){
+  await cargarLeaflet();
+  if (RASTREO.mapa){ RASTREO.mapa.invalidateSize(); return; }
+  /* Pirámide de ER:LC Tools: z0..z5 con tiles de 990 px. scale(z)=2^(z-5)
+     deja 1 px de pantalla = 1 px de mapa en el nivel 5 (2.75 px por stud). */
+  const crs = Object.assign({}, L.CRS.Simple, {
+    scale: z => Math.pow(2, z - 5),
+    zoom: s => Math.log(s) / Math.LN2 + 5,
+  });
+  RASTREO.mapa = L.map("rastreo-mapa", { crs, minZoom: 0, maxZoom: 5, zoomSnap: 1, attributionControl: false });
+  L.tileLayer(TILES_ERLC, { minZoom: 0, maxZoom: 5, tileSize: 990, noWrap: true, keepBuffer: 1 }).addTo(RASTREO.mapa);
+  RASTREO.capa = L.layerGroup().addTo(RASTREO.mapa);
+  RASTREO.mapa.setView([-14850, 14850], 1); /* centro del mundo: 29700 px */
+}
+
+function pintarRastreo(d){
+  if (!RASTREO.capa) return;
+  RASTREO.capa.clearLayers();
+  /* SOLO policia: los civiles (incluida tu propia cuenta si no es oficial) ya no aparecen. */
+  const ver = [...(d.policia || [])];
+  ver.forEach(p => {
+    if (!Number.isFinite(p.pxX) || !Number.isFinite(p.pxY)) return;
+    const esYo = Boolean(p.esYo);
+    L.circleMarker([-p.pxY, p.pxX], {
+      radius: esYo ? 9 : 7, color: "#0a0a0a", weight: 2,
+      fillColor: esYo ? "#ffd166" : "#2fbf86", fillOpacity: .95,
+    }).bindPopup(
+      `<b>${esc(p.nombre)}</b>${p.unidad ? ` · ${esc(p.unidad)}` : ""}<br>` +
+      `Equipo: ${esc(p.equipo)}<br>` +
+      `Calle: ${esc(p.calle || "Sin calle")}${p.postal ? ` · Postal ${esc(p.postal)}` : ""}${p.edificio ? ` · Edificio ${esc(p.edificio)}` : ""}` +
+      (p.estrellas ? `<br>Estrellas de búsqueda: ${p.estrellas}` : "") +
+      `<br><small>${esYo ? "📍 Tu ubicación en tiempo real" : "Rastreo en vivo"}</small>`
+    ).addTo(RASTREO.capa);
+  });
+  $("#rastreo-lista").innerHTML = ver.length
+    ? ver.map(p => `<div class="item rastreo-fila"><span><b>${esc(p.nombre)}</b>${p.unidad ? `<span class="rastreo-tag unidad">${esc(p.unidad)}</span>` : ""}<br><small>${ic("pin")} ${esc(p.calle || "Sin calle")}${p.postal ? ` · Postal ${esc(p.postal)}` : ""} ${p.edificio ? `· Edificio ${esc(p.edificio)}` : ""}<br>${ic("clock")} ${esc(p.equipo)}${p.estrellas ? ` · ⭐ ${p.estrellas}` : ""}</small></span><span class="rastreo-tag${p.esYo ? " yo" : ""}">${p.esYo ? "USTED" : "EN VIVO"}</span></div>`).join("")
+    : '<div class="msg">No hay policía conectada al servidor en este momento.</div>';
+}
+
+async function actualizarRastreo(){
+  if (!$("#m-rastreo").classList.contains("open")){
+    if (RASTREO.temporizador){ clearInterval(RASTREO.temporizador); RASTREO.temporizador = null; }
+    return;
+  }
+  const msg = $("#rastreo-msg");
+  try {
+    const yo = String(ciudadano?.roblox_name || ciudadano?.robloxName || "").trim();
+    const r = await fetch(`/api/policial/rastreo${yo ? `?yo=${encodeURIComponent(yo)}` : ""}`, { cache: "no-store" });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "No se pudo cargar el rastreo.");
+    await crearMapaRastreo();
+    pintarRastreo(d);
+    msg.textContent = `Actualizado ${fechaBogota(d.actualizadoEn)} · ${d.policia?.length || 0} oficial(es) en vivo (solo policía)` +
+      (RASTREO.camarasAbiertas && RASTREO.camarasDatos ? ` · ${RASTREO.camarasDatos.total} cámaras en el mapa` : "");
+  } catch (err) {
+    msg.textContent = err.message;
+  }
+}
+
+async function abrirRastreo(){
+  $("#m-rastreo").classList.add("open");
+  $("#rastreo-msg").textContent = "Cargando posiciones en vivo...";
+  await crearMapaRastreo().catch(() => {}); /* el mapa se ve aunque falle la API */
+  await actualizarRastreo();
+  if (!RASTREO.temporizador) RASTREO.temporizador = setInterval(actualizarRastreo, 5000);
+}
+$("#go-rastreo").onclick = abrirRastreo;
+$("#rastreo-actualizar").onclick = actualizarRastreo;
+
+/* Capa de cámaras de la ciudad: posiciones fijas (seguridad, velocidad,
+   semáforo) de ER:LC Tools. Son fotos fijas del juego: sin video en vivo. */
+RASTREO.camarasAbiertas = false;
+RASTREO.capaCamaras = null;
+RASTREO.camarasDatos = null;
+
+async function alternarCamaras(){
+  const btn = $("#rastreo-camaras");
+  if (RASTREO.camarasAbiertas){
+    RASTREO.camarasAbiertas = false;
+    if (RASTREO.capaCamaras && RASTREO.mapa) RASTREO.mapa.removeLayer(RASTREO.capaCamaras);
+    btn.classList.remove("on");
+    return;
+  }
+  btn.disabled = true;
+  try {
+    if (!RASTREO.camarasDatos){
+      const r = await fetch("/api/policial/camaras", { cache: "no-store" });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "No se pudieron cargar las cámaras.");
+      RASTREO.camarasDatos = d;
+    }
+    await crearMapaRastreo();
+    if (!RASTREO.capaCamaras){
+      RASTREO.capaCamaras = L.layerGroup();
+      RASTREO.camarasDatos.grupos.forEach(g => g.items.forEach(it => {
+        L.marker([-it.pxY, it.pxX], {
+          title: g.nombre,
+          icon: L.divIcon({
+            className: "cam-wrap",
+            html: `<div class="cam-ic" style="--cam:${g.color}"><i style="transform:rotate(${90 - it.yaw}deg)">➤</i></div>`,
+            iconSize: [22, 22], iconAnchor: [11, 11],
+          }),
+        }).bindPopup(
+          `<b>${g.emoji} ${esc(g.nombre)}</b><br>` +
+          `${esc(it.etiqueta || "Cámara fija de la ciudad")}` +
+          (it.tramo ? `<br>Tramo vigilado · ${it.tramo.largo || "?"} studs de largo` : "") +
+          `<br>Orientación: ${it.yaw}°` +
+          `<br><small>Posición fija · Datos © ER:LC Tools (sin video en vivo)</small>`
+        ).addTo(RASTREO.capaCamaras);
+      }));
+    }
+    RASTREO.capaCamaras.addTo(RASTREO.mapa);
+    RASTREO.camarasAbiertas = true;
+    btn.classList.add("on");
+  } catch (err) {
+    $("#rastreo-msg").textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+$("#rastreo-camaras").onclick = alternarCamaras;
+
+/* Tablas */
+function filas(el, rows, cols){
+  el.innerHTML = rows.length
+    ? rows.map(r => "<tr>" + cols.map(c => `<td>${val(typeof c === "function" ? c(r) : r[c])}</td>`).join("") + "</tr>").join("")
+    : `<tr><td class="empty" colspan="${cols.length}">Sin registros</td></tr>`;
+}
+
+/* Datos de la cédula: cada dato aparece UNA sola vez (se buscan alias y se omiten los vacíos) */
+const norm = k => k.toLowerCase().replace(/[^a-z0-9]/g, "");
+const CAMPOS = [
+  ["Nombres", /^(nombres?|primernombre)$/],
+  ["Apellidos", /^apellidos?$/],
+  ["Nacionalidad", /^nacionalidad$/],
+  ["Sexo", /^(sexo|genero)$/],
+  ["Fecha de nacimiento", /(fechanac|nacimiento|birth)/],
+  ["Edad", /^edad$/],
+  ["CUI", /^cui$/],
+  ["Usuario Roblox", /^robloxname$/],
+  ["Username", /(username|usuario)/],
+  ["Número de documento", /^(nuip|documento|cedula)$/]
+];
+const OCULTAR = [ /^(id|_id|discordid)$/, /^(foto|avatar|robloxavatar|robloxid|robloxuserid)$/, /^(licencia|vehiculos|observaciones)$/ ];
+const bonito = k => k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").replace(/^./, s => s.toUpperCase());
+const simple = v => v !== null && v !== undefined && v !== "" && typeof v !== "object";
+
+function datosCiudadano(c){
+  const usadas = new Set(), filas = [];
+  for (const [label, re] of CAMPOS) {
+    const k = Object.keys(c).find(k => re.test(norm(k)) && simple(c[k]));
+    Object.keys(c).forEach(x => { if (re.test(norm(x))) usadas.add(x); });
+    if (k) filas.push([label, c[k]]);
+  }
+  for (const [k, v] of Object.entries(c)) {
+    if (usadas.has(k) || !simple(v) || OCULTAR.some(re => re.test(norm(k)))) continue;
+    filas.push([bonito(k), v]);
+  }
+  return filas;
+}
+
+/* Foto de Roblox: primero las URLs directas y si no, el proxy del servidor
+   /api/policial/roblox-avatar (Roblox no permite consultarlo desde el navegador). */
+let tokenFoto = 0;
+async function cargarFotoRoblox(c, d, token){
+  const cont = $("#foto");
+  let src = c.foto || c.avatar || c.robloxAvatar || d.foto || d.avatar || "";
+  if (!src) {
+    const nombre = c.roblox_name || c.robloxName || "";
+    if (!nombre) return;
+    try {
+      const r = await fetch("/api/policial/roblox-avatar/" + encodeURIComponent(nombre), { cache: "force-cache" });
+      if (!r.ok) return;
+      const j = await r.json();
+      src = j.foto || "";
+    } catch (e) { return; }
+  }
+  if (!src || token !== tokenFoto) return;
+  const img = new Image();
+  img.alt = "Foto de Roblox";
+  img.onload = () => { if (token !== tokenFoto) return; cont.innerHTML = ""; cont.appendChild(img); };
+  img.onerror = () => {};
+  img.src = src;
+}
+
+function limpiar(){
+  $("#datos").innerHTML = "";
+  $("#w-nombre").textContent = "Sin consultar"; $("#w-doc").textContent = "Número de documento";
+  $("#foto").innerHTML = ic("user"); $("#d-obs").textContent = "—";
+  $("#b-ant").textContent = ""; $("#b-ant").className = "badge";
+  filas($("#t-licencia"), [], [1,2,3,4]); filas($("#t-vehiculos"), [], [1,2,3]);
+  filas($("#t-antecedentes"), [], [1,2,3,4]); filas($("#t-multas"), [], [1,2,3,4,5]);
+}
+limpiar();
+
+const nombreC = (d = ciudadano) => { const c = d.ciudadano || {}; return `${c.nombres || c.nombre || ""} ${c.apellidos || ""}`.trim(); };
+
+function pintar(d){
+  const c = d.ciudadano || {}, ex = d.expediente || {};
+  $("#datos").innerHTML = datosCiudadano(c).map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  $("#w-nombre").textContent = nombreC(d) || "Ciudadano";
+  $("#w-doc").textContent = "NUIP " + (c.nuip || "—");
+  $("#d-obs").textContent = ex.observaciones || c.observaciones || "—";
+
+  const lic = d.licencia || c.licencia;
+  filas($("#t-licencia"), lic ? [lic] : [], ["numero","categoria", r => fechaBogota(r.fechaExpedicion),"restricciones"]);
+  filas($("#t-vehiculos"), d.vehiculos || c.vehiculos || [], [r => r.nombre || r.modelo, "placa", "color"]);
+
+  const reg = [...(ex.arrestos || []), ...(ex.antecedentes || [])];
+  filas($("#t-antecedentes"), reg, [
+    r => (r.delitos || []).map(x => x.delito || x.codigo || x).join(", ") || r.motivo || r.titulo || r.contenido,
+    r => tiempoPrision(r), r => r.agente || r.oficial, r => fechaBogota(r.fecha)
+  ]);
+  const b = $("#b-ant");
+  b.textContent = reg.length ? reg.length + " registro(s)" : "Limpio";
+  b.className = "badge" + (reg.length ? " bad" : "");
+  filas($("#t-multas"), ex.multas || d.multas || [], [r => r.articulos || r.articulo, "placa", "valor", r => r.agente || r.oficial, r => fechaBogota(r.fecha)]);
+
+  const token = ++tokenFoto;
+  $("#foto").innerHTML = ic("user");
+  cargarFotoRoblox(c, d, token);
+}
+
+$("#form-busqueda").addEventListener("submit", async e => {
+  e.preventDefault();
+  const consulta = $("#nuip").value.trim();
+  if (!consulta) return;
+  $("#msg-db").textContent = "Consultando...";
+  try {
+    const r = await fetch("/api/policial/buscar?consulta=" + encodeURIComponent(consulta));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Sin resultados para esa búsqueda.");
+    if (Array.isArray(d.coincidencias) && d.coincidencias.length) {
+      if (d.coincidencias.length === 1 && d.coincidencias[0].nuip) {
+        const r2 = await fetch("/api/policial/cedula/" + encodeURIComponent(d.coincidencias[0].nuip));
+        const d2 = await r2.json();
+        if (r2.ok) { ciudadano = d2; pintar(d2); $("#msg-db").textContent = ""; return; }
+      }
+      ciudadano = null; limpiar();
+      $("#msg-db").innerHTML = `Se encontraron ${d.coincidencias.length} coincidencias. Elige una:<br>` +
+        d.coincidencias.map(c => `<button class="b" type="button" data-nuip="${esc(c.nuip || "")}" style="margin:4px 4px 0 0">${esc(c.nombre || "Sin nombre")} · ${esc(c.nuip || "s/n")}</button>`).join("");
+      $("#msg-db").querySelectorAll("button[data-nuip]").forEach(btn => {
+        btn.onclick = () => { $("#nuip").value = btn.dataset.nuip; $("#form-busqueda").requestSubmit(); };
+      });
+      return;
+    }
+    ciudadano = d; pintar(d);
+    $("#msg-db").textContent = "";
+  } catch (err) {
+    ciudadano = null; limpiar();
+    $("#msg-db").textContent = err.message;
+  }
+});
+
+function requiereCiudadano(){
+  if (ciudadano) return true;
+  $("#msg-db").textContent = "Primero busca un ciudadano por cédula, placa o nombre.";
+  return false;
+}
+
+/* Cédula */
+$("#b-cedula").onclick = () => {
+  if (!requiereCiudadano()) return;
+  $("#cedula-titulo").innerHTML = ic("id") + "Cédula de " + esc(nombreC());
+  const img = $("#cedula-img"), st = $("#cedula-msg");
+  st.textContent = "Cargando imagen..."; img.style.display = "block";
+  img.onload = () => st.textContent = "Imagen generada por /mostrar-cedula en Discord.";
+  img.onerror = () => { img.style.display = "none"; st.textContent = "La cédula no tiene imagen guardada. El ciudadano debe ejecutar /mostrar-cedula en Discord."; };
+  img.src = "/api/policial/cedula-imagen/" + ciudadano.discordId + "?t=" + Date.now();
+  $("#m-cedula").classList.add("open");
+};
+
+/* Arresto */
+$("#b-arrestar").onclick = () => {
+  if (!requiereCiudadano()) return;
+  const c = ciudadano.ciudadano || {};
+  $("#arresto-quien").textContent = `Ciudadano: ${nombreC()} · NUIP: ${c.nuip || ""}`;
+  document.querySelectorAll("#delitos input").forEach(i => i.checked = false);
+  $("#evidencia").value = ""; $("#arresto-msg").textContent = "";
+  $("#m-arresto").classList.add("open");
+};
+$("#confirmar-arresto").addEventListener("click", async () => {
+  const delitos = [...document.querySelectorAll("#delitos input:checked")].map(i => i.value);
+  const archivo = $("#evidencia").files[0], st = $("#arresto-msg");
+  if (!delitos.length) return st.textContent = "Selecciona al menos un delito.";
+  if (!archivo) return st.textContent = "Selecciona la imagen de evidencia.";
+  if (archivo.size > 8 * 1024 * 1024) return st.textContent = "La imagen no puede superar 8 MB.";
+  st.textContent = "Registrando arresto...";
+  const imagenBase64 = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(archivo); });
+  const r = await fetch("/api/policial/arresto", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ discordId: ciudadano.discordId, delitos, imagenBase64 })
+  });
+  const d = await r.json();
+  st.textContent = r.ok ? (d.mensaje || "Arresto registrado correctamente.") + (d.aviso ? ` (${d.aviso})` : "") : (d.error || "No se pudo registrar el arresto.");
+  if (r.ok) setTimeout(() => { $("#m-arresto").classList.remove("open"); $("#form-busqueda").requestSubmit(); }, 1000);
+});
+
+/* ===================== RADIO ===================== */
+const RADIOS = [
+  { id:1, nombre:"Central 123", desc:"Central de operaciones", icono:"siren" },
+  { id:2, nombre:"Patrullas", desc:"Patrullas comunitarias", icono:"shield" },
+  { id:3, nombre:"Tránsito", desc:"Tránsito y vialidad", icono:"car" },
+  { id:4, nombre:"Motorizada", desc:"Unidad motorizada", icono:"radio" },
+  { id:5, nombre:"CAI Belén", desc:"Comando de zona · Medellín", icono:"pin" },
+  { id:6, nombre:"CAI La Candelaria", desc:"Comando de zona · Medellín", icono:"pin" },
+  { id:7, nombre:"Grupo Homicidios", desc:"Investigaciones", icono:"search" },
+  { id:8, nombre:"Antinarcóticos", desc:"Grupo ANT", icono:"note" },
+  { id:9, nombre:"Cinólogos", desc:"Unidad canina", icono:"users" },
+  { id:10, nombre:"Reserva General", desc:"Reserva táctica", icono:"shield" }
+];
+
+let radioActual = null;
+let micOn = false;
+let audioCtx = null;
+
+const iniciales = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(p => p[0] || "").join("").toUpperCase();
+
+function pintarCarpeta(){
+  $("#canales").innerHTML = RADIOS.map((r, i) => `
+    <button class="canal-card" type="button" data-radio="${r.id}" style="animation-delay:${i * 45}ms">
+      <span class="cc-top">
+        <span class="cc-ic">${ic(r.icono)}</span>
+        <span class="cc-txt"><b>${esc(r.nombre)}</b><small>${esc(r.desc)}</small></span>
+      </span>
+      <span class="cc-estado"><i></i><span class="cc-num" data-cuenta="${r.id}">…</span> conectados</span>
+      <span class="cc-entrar">ENTRAR →</span>
+    </button>`).join("");
+}
+pintarCarpeta();
+
+/* Conectados reales: se leen de la tabla radio_conectados del servidor.
+   Cada 4 segundos se refresca; quien cierra la pagina se cae solo (latido). */
+let encuestaRadio = null;
+
+async function refrescarRadio(){
+  try {
+    const q = radioActual ? "?canal=" + radioActual.id : "";
+    const r = await fetch("/api/radio/estado" + q, { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.correcto) return;
+    Object.keys(d.conteos || {}).forEach(k => {
+      const el = document.querySelector('[data-cuenta="' + k + '"]');
+      if (el) el.textContent = d.conteos[k];
+    });
+    /* si la fila se perdió (latido vencido), volvemos a entrar solos */
+    if (radioActual && d.miCanal === null) {
+      fetch("/api/radio/entrar", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ canal: radioActual.id })
+      }).catch(() => {});
+    }
+    if (radioActual && Array.isArray(d.conectados)) pintarConectados(d.conectados);
+  } catch (e) {}
+}
+
+function arrancarEncuesta(){
+  if (encuestaRadio) return;
+  refrescarRadio();
+  encuestaRadio = setInterval(refrescarRadio, 4000);
+}
+
+function pararEncuesta(){
+  clearInterval(encuestaRadio);
+  encuestaRadio = null;
+}
+
+const horaDe = ms => new Date(Number(ms)).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+
+let firmaConectados = "";
+
+function pintarConectados(lista){
+  $("#canal-cuenta").textContent = lista.length;
+  /* Solo se vuelve a dibujar cuando cambia la lista: asi la animacion de
+     entrada no se repite cada 4 segundos por la encuesta en vivo. */
+  const firma = lista.map(p => p.discordId + (p.tu ? "*" : "")).join(",") || "(vacio)";
+  if (firma === firmaConectados) { actualizarHablando(lista); return; }
+  firmaConectados = firma;
+  if (!lista.length) {
+    $("#conectados").innerHTML = '<div class="msg" style="grid-column:1/-1">Ahora mismo no hay oficiales conectados en esta radio.</div>';
+    return;
+  }
+  $("#conectados").innerHTML = lista.map((p, i) => `
+    <div class="oficial ${p.tu ? "tu" : ""}" data-id="${esc(p.discordId)}" style="animation-delay:${Math.min(i, 8) * 50}ms">
+      <span class="oa">${esc(iniciales(p.nombre))}</span>
+      <span><b>${p.tu ? esc(p.nombre) + " (Tú)" : "Oficial " + esc(p.nombre)}</b>
+      <small>${p.tu ? "En línea · tú" : "Conectado desde las " + esc(horaDe(p.desde))}</small></span>
+    </div>`).join("");
+  actualizarHablando(lista);
+}
+
+/* Pinta quien tiene el micro prendido: el mio (micOn) y el de los demas
+   (p.micro que guarda la tabla radio_conectados). Se llama en cada consulta
+   y al recibir un evento en vivo, para que la lista nunca mienta. */
+function actualizarHablando(lista){
+  const yo = $("#conectados .oficial.tu");
+  if (yo) {
+    yo.classList.toggle("hablando", !!micOn);
+    const s = yo.querySelector("small");
+    if (s) s.textContent = micOn ? "Transmitiendo…" : "En línea · tú";
+  }
+  for (const p of (lista || [])) {
+    if (p.tu) continue;
+    const fila = document.querySelector('#conectados .oficial[data-id="' + p.discordId + '"]');
+    if (fila) fila.classList.toggle("hablando", !!p.micro);
+  }
+}
+
+function marcarHablando(sí){
+  const yo = $("#conectados .oficial.tu");
+  if (!yo) return;
+  yo.classList.toggle("hablando", !!sí);
+  const s = yo.querySelector("small");
+  if (s) s.textContent = sí ? "Transmitiendo…" : "En línea · tú";
+}
+
+async function entrarRadio(id){
+  const r = RADIOS.find(x => x.id === id);
+  if (!r) return;
+  micApagar();
+  radioActual = r;
+  $("#carpeta").hidden = true;
+  $("#canal-activo").hidden = false;
+  $("#canal-nombre").textContent = r.nombre;
+  $("#canal-desc").textContent = r.desc;
+  $("#canal-cuenta").textContent = "…";
+  firmaConectados = "";
+  $("#conectados").innerHTML = '<div class="msg" style="grid-column:1/-1">Conectando con la base de datos…</div>';
+  $("#radio-msg").textContent = "";
+  try {
+    const resp = await fetch("/api/radio/entrar", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ canal: id })
+    });
+    const d = await resp.json();
+    if (!resp.ok) throw new Error(d.error || "No se pudo entrar a la radio.");
+  } catch (err) {
+    $("#radio-msg").textContent = err.message;
+    return;
+  }
+  sonidoEntrar();
+  conectarEventosRadio(id);
+  arrancarEncuesta();
+  refrescarRadio();
+}
+
+function salirRadio(){
+  const estaba = radioActual;
+  micApagar();
+  radioActual = null;
+  $("#canal-activo").hidden = true;
+  $("#carpeta").hidden = false;
+  if (estaba) {
+    desconectarEventosRadio();
+    detenerCaptura();
+    sonidoSalir();
+    fetch("/api/radio/salir", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+    }).catch(() => {});
+    refrescarRadio();
+  }
+}
+
+$("#canales").addEventListener("click", e => {
+  const b = e.target.closest("[data-radio]");
+  if (b) entrarRadio(+b.dataset.radio);
+});
+$("#btn-salir").onclick = salirRadio;
+
+/* Al cerrar la pestaña sin dar "Salir": el servidor lo nota solo porque
+   se corta el latido, pero por si acaso avisamos tambien. */
+window.addEventListener("pagehide", () => {
+  try { detenerCaptura(); } catch (e) {}
+  if (radioActual && navigator.sendBeacon) {
+    try { navigator.sendBeacon("/api/radio/salir", "{}"); } catch (e) {}
+  }
+});
+
+/* --- Sonidos del micro: los WAV que estan en la RAIZ del repo y el
+   servidor sirve en /mic-on.wav y /mic-off.wav --- */
+const sndOn = new Audio("/mic-on.wav");
+const sndOff = new Audio("/mic-off.wav");
+const tocarSonido = (a, vol) => {
+  try {
+    if (vol !== undefined) a.volume = vol;
+    a.currentTime = 0;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+};
+
+/* Sonido de "apagado" al salir de la radio (tono que baja + click corto,
+   como apagar un aparato). El volumen se puede bajar para los demas. */
+function sonidoSalir(volumen){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const v = Number(volumen) > 0 ? Number(volumen) : 0.2;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(760, t);
+    o.frequency.exponentialRampToValueAtTime(180, t + 0.3);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.36);
+    const c = audioCtx.createOscillator();
+    c.type = "square"; c.frequency.value = 1500;
+    const g2 = audioCtx.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.exponentialRampToValueAtTime(v * 0.45, t + 0.005);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    c.connect(g2); g2.connect(audioCtx.destination);
+    c.start(t); c.stop(t + 0.06);
+  } catch (e) {}
+}
+
+/* Sonido de ENTRAR a una radio: realista, como encender un radio de
+   policia (click del relay + estatica de apertura + tono de confirmacion
+   + cola de squelch). Suena para ti y para todos los del canal. */
+function sonidoEntrar(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const master = audioCtx.createGain();
+    master.gain.value = 0.9;
+    master.connect(audioCtx.destination);
+    const rafaga = (inicio, dur, vol) => {
+      const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const bp = audioCtx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 0.9;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, inicio);
+      g.gain.exponentialRampToValueAtTime(vol, inicio + 0.012);
+      g.gain.setValueAtTime(vol, inicio + dur * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(inicio); src.stop(inicio + dur + 0.02);
+    };
+    /* click del relay al abrir el micro */
+    const click = audioCtx.createOscillator(); click.type = "square"; click.frequency.value = 2600;
+    const gc = audioCtx.createGain();
+    gc.gain.setValueAtTime(0.0001, t);
+    gc.gain.exponentialRampToValueAtTime(0.07, t + 0.004);
+    gc.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    click.connect(gc); gc.connect(master);
+    click.start(t); click.stop(t + 0.04);
+    rafaga(t + 0.02, 0.13, 0.22);            /* estatica de apertura */
+    /* tono de confirmacion (roger beep) */
+    const beep = audioCtx.createOscillator(); beep.type = "sine"; beep.frequency.value = 1180;
+    const gb = audioCtx.createGain();
+    gb.gain.setValueAtTime(0.0001, t + 0.15);
+    gb.gain.exponentialRampToValueAtTime(0.16, t + 0.165);
+    gb.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    beep.connect(gb); gb.connect(master);
+    beep.start(t + 0.15); beep.stop(t + 0.26);
+    rafaga(t + 0.26, 0.1, 0.14);             /* cola de squelch */
+  } catch (e) {}
+}
+
+/* --- Eventos en vivo de la radio (SSE): todos los conectados al canal
+   escuchan al instante cuando alguien entra, prende/apaga el micro o sale --- */
+let fuenteRadio = null;
+
+function conectarEventosRadio(canal){
+  desconectarEventosRadio();
+  try {
+    fuenteRadio = new EventSource("/api/radio/eventos?canal=" + canal);
+    fuenteRadio.onmessage = (e) => {
+      try {
+        const ev = JSON.parse(e.data);
+        if (!ev || !ev.tipo || String(ev.discordId) === miDiscordId) return; /* el mio ya sono en local */
+        if (ev.tipo === "voz") {
+          recibirVoz(ev.discordId, ev.seq, ev.pcm);
+          const fv = document.querySelector('#conectados .oficial[data-id="' + ev.discordId + '"]');
+          if (fv) fv.classList.add("hablando"); /* se ve el pulso mientras llega audio */
+          return;
+        }
+        if (ev.tipo === "entrar") { estadosVoz.delete(ev.discordId); sonidoEntrar(); }
+        else if (ev.tipo === "prender") { estadosVoz.delete(ev.discordId); tocarSonido(sndOn, 0.75); }
+        else if (ev.tipo === "apagar") { estadosVoz.delete(ev.discordId); tocarSonido(sndOff, 0.75); }
+        else if (ev.tipo === "salir") { estadosVoz.delete(ev.discordId); sonidoSalir(0.12); }
+        const fila = document.querySelector('#conectados .oficial[data-id="' + ev.discordId + '"]');
+        if (fila) fila.classList.toggle("hablando", ev.tipo === "prender");
+      } catch (err) {}
+    };
+    fuenteRadio.onerror = () => { /* el navegador reintenta solo */ };
+  } catch (e) {}
+}
+
+function desconectarEventosRadio(){
+  if (!fuenteRadio) return;
+  try { fuenteRadio.close(); } catch (e) {}
+  fuenteRadio = null;
+}
+
+/* =================== VOZ REAL POR LA RADIO ===================
+   Al mantener presionado el micro se pide el PERMISO del navegador
+   (getUserMedia -> aparece el cartelito "quiere usar tu microfono"), se
+   captura tu voz, se manda en trozos PCM de 8 kHz al servidor y el
+   servidor la reenvia por SSE a TODOS los demas conectados al canal.  */
+let streamMic = null;        // permiso concedido (se guarda para volver a hablar rapido)
+let capturaCtx = null;       // contexto donde se captura el audio
+let procesadorVoz = null;    // ScriptProcessor que recoge los trozos
+let sosteniendoMic = false;  // el boton esta presionado ahora
+let seqVoz = 0;
+let vozOkAvisada = false;   /* ya confirmo al menos un trozo en el servidor */
+let ultimoErrorVoz = "";    /* ultimo error mostrado (para no repetirlo) */
+let colaSalida = [];        /* trozos esperando salir: max 12 (~2 s); si el
+   internet se atrasa se descarta lo mas VIEJO, nunca lo nuevo */
+let enviosEnVuelo = 0;      /* POST simultaneos: max 4 (aguanta ida y vuelta
+   lenta sin bloquear los trozos que siguen) */
+const estadosVoz = new Map(); /* emisor -> { proximo, fin, cola }: sirve para
+   REORDENAR los trozos y saltar los que el internet perdio */
+
+/* Float32 del navegador -> Int16 exactamente a 8000 Hz (interpolacion) */
+function rea8k(x, tasa){
+  const r = tasa / 8000;
+  const n = Math.floor(x.length / r);
+  const out = new Int16Array(Math.max(0, n));
+  for (let i = 0; i < n; i++) {
+    const p = i * r, i0 = Math.floor(p), f = p - i0;
+    const s = x[i0] * (1 - f) + (x[i0 + 1] !== undefined ? x[i0 + 1] : x[i0]) * f;
+    out[i] = Math.max(-1, Math.min(1, s)) * 32767;
+  }
+  return out;
+}
+
+function b64pcm(int16){
+  const bytes = new Uint8Array(int16.buffer, int16.byteOffset, int16.byteLength);
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 4096) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
+  }
+  return btoa(s);
+}
+
+function arrancarCaptura(){
+  if (procesadorVoz || !streamMic) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!capturaCtx) capturaCtx = new AC();
+    if (capturaCtx.state === "suspended") capturaCtx.resume();
+    const fuente = capturaCtx.createMediaStreamSource(streamMic);
+    procesadorVoz = capturaCtx.createScriptProcessor(8192, 1, 1);
+    const silencio = capturaCtx.createGain();
+    silencio.gain.value = 0; /* el procesador necesita llegar al altavoz para funcionar, pero en silencio */
+    procesadorVoz.onaudioprocess = (e) => {
+      if (!micOn || !radioActual) return;
+      const pcm = rea8k(e.inputBuffer.getChannelData(0), capturaCtx.sampleRate);
+      if (!pcm.length) return;
+      enviarVoz(pcm); /* entra a la cola: no espera a nadie */
+    };
+    fuente.connect(procesadorVoz);
+    procesadorVoz.connect(silencio);
+    silencio.connect(capturaCtx.destination);
+  } catch (e) {}
+}
+
+function detenerCaptura(){
+  try { if (procesadorVoz) procesadorVoz.disconnect(); } catch (e) {}
+  procesadorVoz = null;
+  try { if (streamMic) streamMic.getTracks().forEach(t => t.stop()); } catch (e) {}
+  streamMic = null;
+  try { if (capturaCtx && capturaCtx.state !== "closed") capturaCtx.close(); } catch (e) {}
+  capturaCtx = null;
+  colaSalida = [];
+  enviosEnVuelo = 0;
+}
+
+function enviarVoz(pcm){
+  colaSalida.push({ canal: radioActual.id, seq: ++seqVoz, pcm: b64pcm(pcm) });
+  /* Si el internet esta malo y la cola se llena, se pierde lo mas VIEJO:
+     la voz tarda como mucho ~2 s en llegar y nunca se acumula atras. */
+  while (colaSalida.length > 12) colaSalida.shift();
+  enviarColaVoz();
+}
+
+/* Manda hasta 4 trozos a la vez: aunque uno tarde por el internet, los
+   demas salen igual; no hay que esperar la respuesta del anterior. */
+function enviarColaVoz(){
+  while (enviosEnVuelo < 4 && colaSalida.length) {
+    const paquete = colaSalida.shift();
+    enviosEnVuelo++;
+    mandarVoz(paquete).finally(() => { enviosEnVuelo--; enviarColaVoz(); });
+  }
+}
+
+async function mandarVoz(paquete){
+  for (let intento = 0; intento < 3; intento++) {
+    if (!micOn || !radioActual) return; /* solto el micro: no insistir */
+    try {
+      const resp = await fetch("/api/radio/voz", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(paquete),
+      });
+      if (resp.ok) {
+        if (!vozOkAvisada) {
+          vozOkAvisada = true;
+          $("#mic-estado").textContent = "🔴 Transmitiendo: tu voz ya llegó al canal.";
+        }
+        if ($("#radio-msg").textContent.indexOf("⚠ ") === 0) $("#radio-msg").textContent = "";
+        ultimoErrorVoz = "";
+        return;
+      }
+      if (resp.status >= 400 && resp.status < 500) {
+        /* el servidor dijo que no (403/404/401): reintentar no cambia nada */
+        let detalle = "HTTP " + resp.status;
+        if (resp.status === 404) detalle = "404: el server.js de GitHub no tiene la función de voz, súbelo de nuevo";
+        else if (resp.status === 403) detalle = "403: el servidor no reconoce tu micro, suelta y vuelve a presionar";
+        else if (resp.status === 401) detalle = "401: se cerró tu sesión, vuelve a entrar con Discord";
+        if (ultimoErrorVoz !== detalle) {
+          ultimoErrorVoz = detalle;
+          $("#radio-msg").textContent = "⚠ Voz no enviada (" + detalle + ").";
+        }
+        return;
+      }
+      /* 5xx del servidor: se reintenta mas abajo */
+    } catch (e) { /* sin internet en este momento: se reintenta mas abajo */ }
+    await new Promise((r) => setTimeout(r, 200 * (intento + 1)));
+  }
+  /* Se agotaron los 3 intentos: ese trozo se pierde (el que escucha lo
+     salta por el numero de secuencia) pero los demas siguen saliendo. */
+  if (ultimoErrorVoz !== "conexion") {
+    ultimoErrorVoz = "conexion";
+    $("#radio-msg").textContent = "⚠ Internet inestable: parte de tu voz puede perderse.";
+  }
+}
+
+/* ---- Lado que ESCUCHA: reordena los trozos y se salva de cortes ----
+   Los trozos viajan por separado (4 en paralelo) y con internet malo
+   pueden llegar fuera de orden, repetidos o tarde. Esto los acomoda por
+   su numero, salta los que el internet perdio y mantiene un colchon. */
+function recibirVoz(id, seq, b64){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !b64) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const n = Number(seq) || 0;
+    let e = estadosVoz.get(id);
+    if (!e) {
+      e = { proximo: n, fin: 0, cola: new Map() };
+      estadosVoz.set(id, e);
+    } else if (n < e.proximo) {
+      /* salto hacia atras grande = el emisor recargo la pagina (empieza
+         de nuevo); salto chico = trozo repetido o muy tarde: se descarta */
+      if (e.proximo - n > 10) { e.proximo = n; e.cola.clear(); e.fin = 0; }
+      else return;
+    } else if (n - e.proximo > 300) {
+      e.proximo = n; e.cola.clear(); e.fin = 0; /* perdio demasiado: arranca ahi */
+    }
+    e.cola.set(n, b64);
+    vaciarVoz(id, e);
+  } catch (err) {}
+}
+
+function vaciarVoz(id, e){
+  /* saca en orden todo lo que ya llego */
+  while (e.cola.has(e.proximo)) {
+    const b64 = e.cola.get(e.proximo);
+    e.cola.delete(e.proximo);
+    e.proximo++;
+    e.fin = programarVoz(b64, e.fin);
+  }
+  /* Falta el siguiente pero ya hay trozos despues (el internet se comio
+     uno): si quedan 3 o mas, o el colchon esta por acabarse, se salta el
+     trozo perdido y sigue con lo que hay en vez de quedarse mudo. */
+  if (e.cola.size && (e.cola.size >= 3 || e.fin <= audioCtx.currentTime + 0.05)) {
+    let min = Infinity;
+    for (const k of e.cola.keys()) if (k < min) min = k;
+    e.proximo = min;
+    vaciarVoz(id, e); /* avanza al menos un trozo: recursion acotada */
+  }
+}
+
+/* Programa un trozo en la linea del tiempo: el primero deja 300 ms de
+   colchon (aguanta tirones de internet) y los demas encadenan sin huecos. */
+function programarVoz(b64, finAnterior){
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const muestras = new Int16Array(bytes.buffer, 0, bytes.length >> 1);
+    if (!muestras.length) return finAnterior;
+    const buf = audioCtx.createBuffer(1, muestras.length, 8000);
+    const canal = buf.getChannelData(0);
+    for (let i = 0; i < muestras.length; i++) canal[i] = muestras[i] / 32768;
+    const dur = muestras.length / 8000;
+    const ahora = audioCtx.currentTime;
+    let inicio;
+    if (!finAnterior || finAnterior < ahora - 0.6) inicio = ahora + 0.30; /* primer trozo o tras corte largo */
+    else inicio = Math.max(finAnterior, ahora + 0.01);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    src.start(inicio);
+    return inicio + dur;
+  } catch (e) { return finAnterior; }
+}
+
+/* Aviso al servidor de prender/apagar con reintentos: si este mensaje se
+   pierde por el internet, el servidor no sabe que estas hablando y rechaza
+   toda la voz (403). Si el estado cambio, el reintento se cancela. */
+function avisarMicro(estado){
+  const esperado = estado === "prender";
+  const intentar = (quedan) => {
+    if (micOn !== esperado) return;
+    fetch("/api/radio/mic", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ estado }),
+    })
+      .then((r) => { if (!r.ok && r.status >= 500 && quedan > 0) setTimeout(() => intentar(quedan - 1), 700); })
+      .catch(() => { if (quedan > 0) setTimeout(() => intentar(quedan - 1), 700); });
+  };
+  intentar(2);
+}
+
+/* --- Push-to-talk: se mantiene presionado = hablas (con permiso real del
+   navegador la primera vez); al soltar deja de transmitir --- */
+async function micPrender(){
+  if (micOn || !radioActual || sosteniendoMic) return;
+  sosteniendoMic = true;
+  let sostenia = true; /* ¿sigue presionado el boton al conceder el permiso? */
+  if (!streamMic) {
+    $("#mic-estado").textContent = "🔵 Pidiendo permiso del micrófono al navegador…";
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("sin-mediaDevices");
+      streamMic = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+    } catch (err) {
+      sosteniendoMic = false;
+      $("#mic-estado").textContent = "❌ El navegador no autorizó el micrófono. Haz clic en el candado de la barra, permite el micrófono para medellinrp.com y vuelve a presionar el botón.";
+      return;
+    }
+    /* Para hacer clic en "Permitir" el usuario suelta el boton (y el dialogo
+       puede disparar blur): aun asi el micro queda ENCENDIDO, porque acaba
+       de dar permiso a proposito. */
+    sostenia = sosteniendoMic;
+    sosteniendoMic = true;
+    arrancarCaptura();
+    vozOkAvisada = false;
+    ultimoErrorVoz = "";
+    $("#radio-msg").textContent = "";
+    $("#mic-estado").textContent = sostenia
+      ? "✅ Micrófono listo."
+      : "✅ Micrófono encendido. Presiona y suelta el botón una vez para apagarlo.";
+  }
+  if (!sosteniendoMic || !radioActual) return;
+  micOn = true;
+  vozOkAvisada = false;
+  $("#btn-mic").classList.add("on");
+  $("#mic-txt").textContent = "Transmitiendo…";
+  $("#mic-estado").textContent = "🔴 Transmitiendo por la radio: tu voz se escucha en el canal." + (sostenia ? " Suelta el botón para terminar." : " Toca el botón para apagarlo.");
+  marcarHablando(true);
+  tocarSonido(sndOn);
+  avisarMicro("prender");
+}
+
+function micApagar(){
+  sosteniendoMic = false;
+  if (!micOn) return;
+  micOn = false;
+  colaSalida = []; /* la voz que quedo en cola ya no sirve */
+  vozOkAvisada = false;
+  ultimoErrorVoz = "";
+  $("#btn-mic").classList.remove("on");
+  $("#mic-txt").textContent = "Mantén presionado para hablar";
+  $("#mic-estado").textContent = "Micrófono apagado.";
+  marcarHablando(false);
+  tocarSonido(sndOff);
+  avisarMicro("apagar");
+}
+
+(function configurarMic(){
+  const mic = $("#btn-mic");
+  mic.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    try { mic.setPointerCapture(e.pointerId); } catch (err) {}
+    micPrender();
+  });
+  mic.addEventListener("contextmenu", e => e.preventDefault());
+  mic.addEventListener("keydown", e => {
+    if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); micPrender(); }
+  });
+  mic.addEventListener("keyup", e => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); micApagar(); }
+  });
+  mic.addEventListener("blur", micApagar);
+  /* Seguridad: soltar en cualquier parte de la pantalla apaga el micrófono */
+  window.addEventListener("pointerup", micApagar);
+  window.addEventListener("pointercancel", micApagar);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) micApagar(); });
+})();
+
+/* Politica de autoplay: si el navegador dejo el audio en pausa, cualquier
+   toque reanuda el contexto (tanto la voz entrante como la captura). */
+["pointerdown", "keydown"].forEach((tipo) => {
+  document.addEventListener(tipo, () => {
+    try { if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
+    try { if (capturaCtx && capturaCtx.state === "suspended") capturaCtx.resume(); } catch (e) {}
+  }, { passive: true, capture: true });
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Panel Fundación | Medellín RP</title>
+    <style>
+      :root {
+        --bg: #0a0a0a;
+        --panel: rgba(15, 15, 15, 0.88);
+        --card: rgba(255, 255, 255, 0.04);
+        --card2: rgba(255, 255, 255, 0.025);
+        --border: rgba(255, 255, 255, 0.08);
+        --border-hover: rgba(116, 230, 255, 0.28);
+        --shadow: 0 30px 100px rgba(0, 0, 0, 0.6);
+        --cyan: #74e6ff;
+        --gold: #f3c969;
+        --muted: #a1a1a1;
+        --red: #ef7777;
+        --green: #79e2aa;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: #ffffff;
+        background: var(--bg);
+        font-family:
+          "Inter",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* ===== Fondo animado estilo iniciar sesión ===== */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background:
+          radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.06), transparent 40%),
+          radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.04), transparent 40%);
+        background-size: 200% 200%;
+        animation: fondoMover 20s ease infinite;
+      }
+
+      @keyframes fondoMover {
+        0%, 100% { background-position: 0% 0%; }
+        50% { background-position: 100% 100%; }
+      }
+
+      @keyframes aparecer {
+        from { opacity: 0; transform: translateY(24px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes flotar {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+
+      /* ===== Contenedor principal ===== */
+      .wrap {
+        width: min(1160px, calc(100% - 30px));
+        margin: 28px auto 80px;
+        animation: aparecer 0.8s ease both;
+      }
+
+      /* ===== Barra superior ===== */
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 6px;
+      }
+
+      .brand {
+        font-weight: 900;
+        font-size: clamp(18px, 1.5vw, 22px);
+        letter-spacing: -0.02em;
+      }
+
+      .brand small {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      .back {
+        color: #cde9e5;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 8px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        transition: all 0.25s ease;
+      }
+
+      .back:hover {
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      /* ===== Hero ===== */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        margin-top: 22px;
+        padding: 34px 36px 28px;
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        background: var(--panel);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow: var(--shadow);
+        animation: aparecer 0.9s 0.1s ease both;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(700px 300px at 12% 0%, rgba(243, 201, 105, 0.10), transparent 55%),
+          radial-gradient(600px 260px at 88% 0%, rgba(116, 230, 255, 0.08), transparent 55%);
+        pointer-events: none;
+      }
+
+      .hero > * { position: relative; z-index: 1; }
+
+      .eyebrow {
+        color: var(--gold);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        margin: 10px 0 6px;
+        font-size: clamp(30px, 6vw, 60px);
+        letter-spacing: -0.06em;
+        line-height: 1.05;
+      }
+
+      .hero p {
+        margin: 0;
+        color: #d9d9d9;
+        max-width: 760px;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      /* ===== Insignia navideña (estilo inicio de sesión) ===== */
+      .navidad-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0 18px;
+        padding: 9px 18px;
+        border: 1px solid rgba(116, 230, 255, 0.35);
+        border-radius: 999px;
+        background: rgba(76, 164, 255, 0.12);
+        color: var(--cyan);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        animation: flotar 4.5s ease-in-out infinite;
+      }
+
+      /* ===== Navegación principal ===== */
+      .nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin: 18px 0 6px;
+      }
+
+      .nav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 14px 8px 10px;
+      }
+
+      .nav-icon {
+        width: 30px;
+        height: 30px;
+        display: block;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+        /* intenta quitar fondos blancos de JPGs sobre el oscuro */
+        mix-blend-mode: multiply;
+      }
+
+      .force-grid button {
+        min-height: 150px;
+        display: grid;
+        place-items: center;
+        gap: 10px;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        color: #f4efe3;
+        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        font-size: 17px;
+        font-weight: 900;
+        transition: all 0.3s ease;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .force-icon {
+        width: 40px;
+        height: 40px;
+        display: block;
+        margin-bottom: 6px;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+        mix-blend-mode: multiply;
+      }
+
+      .nav button {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 12px;
+        color: #cde9e5;
+        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        font-weight: 900;
+        font-size: 13.5px;
+        transition: all 0.28s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .nav button:hover {
+        border-color: var(--border-hover);
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.07);
+        transform: translateY(-2px);
+      }
+
+      .nav button.active {
+        border-color: var(--cyan);
+        color: #06141f;
+        background: var(--cyan);
+        box-shadow: 0 0 0 4px rgba(116, 230, 255, 0.18);
+      }
+
+      .nav button.active:hover {
+        background: #bff8ff;
+      }
+
+      /* ===== Vistas ===== */
+      .view { display: none; }
+      .view.active { display: block; animation: show 0.18s ease-out; }
+
+      /* ===== Secciones / tarjetas ===== */
+      .section {
+        position: relative;
+        padding: 26px 30px;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: var(--card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5);
+        margin-bottom: 20px;
+        animation: aparecer 0.5s ease both;
+      }
+
+      .section h2 {
+        margin: 0 0 6px;
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+
+      .section > p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 18px;
+        line-height: 1.6;
+      }
+
+      /* ===== Formularios ===== */
+      .forms {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .formbox {
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.02);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .formbox h3 {
+        margin: 0 0 14px;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .form {
+        display: grid;
+        gap: 11px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: #d4d4d4;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      input, select, textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 12px;
+        color: #ffffff;
+        background: #0a0a0a;
+        font: inherit;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      input:focus, select:focus, textarea:focus {
+        border-color: var(--cyan);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(116, 230, 255, 0.12);
+      }
+
+      textarea { min-height: 86px; resize: vertical; }
+
+      /* ===== Selector de usuario (picker) ===== */
+      .picker { position: relative; }
+
+      .results {
+        display: none;
+        position: absolute;
+        z-index: 20;
+        left: 0;
+        right: 0;
+        top: 100%;
+        margin-top: 6px;
+        max-height: 245px;
+        overflow: auto;
+        border: 1px solid rgba(116, 230, 255, 0.25);
+        border-radius: 12px;
+        background: #0a0a0a;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.7);
+      }
+
+      .results.open { display: block; }
+
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: #e5f3ef;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .option:last-child { border-bottom: 0; }
+      .option:hover, .option.selected { background: rgba(116, 230, 255, 0.12); }
+
+      .option img {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .option small { display: block; color: #a1a1a1; font-weight: 500; margin-top: 2px; }
+
+      /* ===== Botones ===== */
+      .btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 18px;
+        color: #06141f;
+        background: var(--cyan);
+        font-weight: 900;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .btn:hover {
+        background: #bff8ff;
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(116, 230, 255, 0.25);
+      }
+
+      .btn.gold {
+        background: var(--gold);
+        color: #211b08;
+      }
+
+      .btn.gold:hover { background: #fcd992; box-shadow: 0 12px 28px rgba(243, 201, 105, 0.28); }
+
+      .btn.red {
+        background: #9f3434;
+        color: #fff;
+      }
+
+      .btn.red:hover { background: #c94646; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(159, 52, 52, 0.3); }
+
+      .btn:active { transform: scale(0.97); }
+
+      .btn.ghost {
+        color: #cde9e5;
+        background: transparent;
+        border: 1px solid var(--border);
+      }
+
+      .btn.ghost:hover { border-color: var(--border-hover); color: #ffffff; background: rgba(255,255,255,0.04); }
+
+      /* ===== Estados ===== */
+      .status {
+        min-height: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+
+      .success { color: var(--green); font-weight: 800; }
+      .error { color: #fecaca; font-weight: 800; }
+
+      /* ===== Catálogo / productos ===== */
+      .catalog {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .product {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.02);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .product:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-hover);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+      }
+
+      .product h3 { margin: 0 0 4px; font-size: 16px; }
+      .product p { margin: 0; color: var(--muted); font-size: 12px; }
+      .price { color: var(--gold); font-weight: 900; }
+
+      /* ===== Twitter ===== */
+      .twitter-account { display:flex; align-items:center; gap:12px; flex:1; }
+      .twitter-account img {
+        width:48px; height:48px; border-radius:50%; object-fit:cover;
+        border: 2px solid rgba(116, 230, 255, 0.35);
+      }
+      .verified-icon { width:18px !important; height:18px !important; vertical-align:middle; border:0 !important; }
+      .twitter-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+      .twitter-pagination {
+        display:flex; justify-content:center; align-items:center; gap:12px; margin-top:16px;
+      }
+      .twitter-pagination button { min-width:105px; }
+      .twitter-page-label { color:var(--muted); font-size:12px; font-weight:800; }
+
+      /* ===== Comportamiento ===== */
+      .behavior-tabs {
+        display: flex;
+        gap: 8px;
+        margin: 16px 0;
+      }
+
+      .behavior-tabs button {
+        padding: 10px 16px;
+        border: 1px solid rgba(116, 230, 255, 0.25);
+        border-radius: 10px;
+        color: #cde9e5;
+        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        font-weight: 800;
+        transition: all 0.25s ease;
+      }
+
+      .behavior-tabs button:hover {
+        border-color: var(--border-hover);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .behavior-tabs button.active {
+        background: var(--cyan);
+        color: #06141f;
+      }
+
+      .records { display: grid; gap: 10px; }
+
+      .record {
+        padding: 16px;
+        border-left: 4px solid var(--cyan);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.02);
+        animation: show 0.28s ease-out both;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .record:hover {
+        transform: translateY(-2px);
+        border-color: rgba(116, 230, 255, 0.45);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      .record.sancion { border-color: var(--red); }
+      .record strong { display: block; margin-bottom: 5px; }
+      .record small { color: var(--muted); }
+
+      .record-line {
+        display:flex; justify-content:space-between; gap:14px; align-items:flex-start;
+      }
+
+      .record-actions { flex: 0 0 auto; }
+      .btn-small { padding: 8px 11px; font-size: 11px; }
+
+      .empty {
+        padding: 22px;
+        text-align: center;
+        color: var(--muted);
+        border: 1px dashed rgba(116, 230, 255, 0.25);
+        border-radius: 14px;
+      }
+
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+      /* ===== Modales ===== */
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        place-items: center;
+        padding: 20px;
+      }
+
+      .modal.open { display: grid; }
+
+      .modal-card {
+        width: min(650px, 100%);
+        max-height: 92vh;
+        overflow: auto;
+        padding: 28px;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: rgba(15, 15, 15, 0.96);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 25px 90px rgba(0, 0, 0, 0.85);
+        animation: aparecer 0.3s ease both;
+      }
+
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .modal-head h3 { margin: 0; font-size: 19px; }
+
+      .close-modal {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 8px 12px;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        transition: all 0.2s ease;
+      }
+
+      .close-modal:hover { border-color: var(--cyan); background: rgba(116, 230, 255, 0.15); }
+
+      .collapse {
+        display: none;
+        margin-top: 16px;
+        padding: 20px;
+        border: 1px solid rgba(116, 230, 255, 0.2);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .collapse.open { display: block; }
+
+      .subnav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 16px 0;
+      }
+
+      .subnav button {
+        border: 1px solid rgba(116, 230, 255, 0.25);
+        border-radius: 10px;
+        padding: 11px 16px;
+        color: #cde9e5;
+        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        font-weight: 800;
+        transition: all 0.25s ease;
+      }
+
+      .subnav button:hover {
+        border-color: var(--border-hover);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .subnav button.active {
+        background: var(--cyan);
+        color: #06141f;
+      }
+
+      /* ===== Sección encuestas / Fuerza Pública ===== */
+      .encuesta-subvista[hidden] { display: none !important; }
+      #encuestas-panel[hidden] { display: none !important; }
+
+      .force-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 18px;
+      }
+
+      .force-grid button {
+        min-height: 150px;
+        display: grid;
+        place-items: center;
+        gap: 10px;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        color: #f4efe3;
+        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        font-size: 42px;
+        font-weight: 900;
+        transition: all 0.3s ease;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .force-grid button strong { color: var(--cyan); font-size: 17px; margin-top: 6px; }
+
+      .force-grid button:hover {
+        border-color: var(--border-hover);
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-4px);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      .encuestas-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 26px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(243, 201, 105, 0.35);
+        border-radius: 22px;
+        background: linear-gradient(120deg, rgba(243, 201, 105, 0.12), rgba(15, 15, 15, 0.6));
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5);
+      }
+
+      .encuestas-hero .mark {
+        display: grid;
+        place-items: center;
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
+        color: #211b08;
+        background: var(--gold);
+        font-size: 36px;
+        box-shadow: 0 0 0 10px rgba(243, 201, 105, 0.22);
+      }
+
+      .encuestas-hero h2 { margin: 0 0 5px; color: #fff5d2; font-size: 22px; }
+      .encuestas-hero p { margin: 0; color: #d8d0b5; font-size: 14px; }
+
+      .result-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 16px 0;
+      }
+
+      .result-stat {
+        padding: 16px;
+        border: 1px solid rgba(116, 230, 255, 0.2);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .result-stat small {
+        display: block; color: var(--muted); text-transform: uppercase;
+        letter-spacing: 0.08em; font-weight: 800; font-size: 10px;
+      }
+
+      .result-stat strong {
+        display: block; margin-top: 5px; color: var(--cyan); font-size: 22px;
+      }
+
+      .result-user {
+        margin-top: 12px; padding: 18px;
+        border-left: 3px solid var(--cyan);
+        border-radius: 14px; background: rgba(255, 255, 255, 0.02);
+      }
+
+      .result-user-head {
+        display: flex; justify-content: space-between; gap: 10px;
+        align-items: center; flex-wrap: wrap;
+      }
+
+      .answer-line {
+        margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+        color: #dcecff; background: rgba(255, 255, 255, 0.04);
+      }
+
+      .answer-line b { color: #ffffff; }
+
+      .result-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+      .result-note {
+        margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+        font-size: 12px; font-weight: 800;
+      }
+
+      .result-note.pending {
+        color: #ffe6a3; border: 1px solid rgba(243, 201, 105, 0.35);
+        background: rgba(243, 201, 105, 0.10);
+      }
+
+      .result-note.closed {
+        color: #ffb5b5; border: 1px solid rgba(239, 119, 119, 0.35);
+        background: rgba(239, 119, 119, 0.10);
+      }
+
+      .result-note.done {
+        color: #b9f4cf; border: 1px solid rgba(121, 226, 170, 0.35);
+        background: rgba(121, 226, 170, 0.10);
+      }
+
+      .user-divider { height: 1px; margin: 18px 0 6px; background: rgba(116, 230, 255, 0.12); }
+      .user-picker { display: grid; gap: 9px; margin-top: 16px; }
+
+      .user-result-button {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; width: 100%; padding: 15px 17px;
+        border: 1px solid rgba(116, 230, 255, 0.2);
+        border-radius: 14px; color: #f4efe3; background: rgba(255, 255, 255, 0.02);
+        text-align: left; cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      }
+
+      .user-result-button:hover {
+        transform: translateX(5px);
+        border-color: var(--gold);
+        background: rgba(243, 201, 105, 0.10);
+      }
+
+      .user-result-button small { display: block; margin-top: 3px; color: var(--muted); }
+      .user-result-button .score { white-space: nowrap; color: var(--cyan); font-weight: 900; }
+
+      /* ===== Modal revisión ===== */
+      .review-modal .modal-card { width: min(860px, 100%); }
+
+      .review-question {
+        margin-top: 12px; padding: 16px; border: 1px solid rgba(116, 230, 255, 0.2);
+        border-radius: 14px; background: rgba(255, 255, 255, 0.02);
+      }
+
+      .review-question.good { border-color: rgba(121, 226, 170, 0.45); }
+      .review-question.bad { border-color: rgba(239, 119, 119, 0.45); }
+
+      .review-answer { margin-top: 8px; color: #dcecff; line-height: 1.6; }
+      .review-label { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 900; }
+      .review-label.good { color: #79e2aa; }
+      .review-label.bad { color: #ef9999; }
+
+      /* ===== Utilidades ===== */
+      .selected-force-title { margin: 12px 0 16px; color: var(--muted); font-weight: 800; }
+      .selected-force-title strong { color: var(--cyan); }
+
+      .logout { display: none; }
+
+      .section-heading {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-bottom: 14px;
+      }
+
+      .section-heading h2 { margin: 0; }
+
+      @keyframes show {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      /* ===== Nieve de Navidad (igual que iniciar sesión / dashboard) ===== */
+      #nieve {
+        position: fixed; inset: 0; z-index: 40;
+        pointer-events: none; overflow: hidden;
+      }
+
+      .copo {
+        position: absolute; top: -24px; border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #ffffff, #cfe4ff);
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+        animation: caerNieve linear infinite;
+      }
+
+      @keyframes caerNieve {
+        0% { transform: translate3d(0, -6vh, 0) rotate(0deg); }
+        100% { transform: translate3d(var(--der, 0px), 108vh, 0) rotate(360deg); }
+      }
+
+      /* ===== Responsive ===== */
+      @media (max-width: 760px) {
+        .top { align-items: flex-start; flex-direction: column; gap: 12px; align-items: flex-start; }
+        .nav { grid-template-columns: 1fr; }
+        .forms, .catalog { grid-template-columns: 1fr; }
+        .row { grid-template-columns: 1fr; }
+        .force-grid { grid-template-columns: 1fr; }
+        .encuestas-hero { align-items: flex-start; flex-direction: column; }
+        .result-summary { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 650px) {
+        .encuestas-hero { align-items: flex-start; flex-direction: column; }
+        .result-summary { grid-template-columns: 1fr; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="top">
+        <div class="brand">
+          「ME:RP」Medellín RP︱ER:LC<small>Administración Fundación</small>
+        </div>
+        <a class="back" href="/dashboard-user.html">← Volver al dashboard</a>
+      </div>
+      <section class="hero">
+        <div class="eyebrow">Acceso restringido · Fundación</div>
+        <h1>Bienvenido, <span id="fundador-nombre">fundador</span></h1>
+        <div class="navidad-badge">❄️ ¡Feliz Navidad, Medellín RP! Nevando en la ciudad 🎄</div>
+        <p>
+          Administra dinero, objetos de tienda, notas y sanciones desde un solo
+          panel organizado.
+        </p>
+      </section>
+      <nav class="nav">
+        <button class="active" data-view="dinero"><img src="https://img.magnific.com/vector-premium/peso-colombiano-vector-ilustracion-colombia-venezuela-dinero-set-paquete-billetes-100-cop_573942-587.jpg" alt="Dinero" class="nav-icon"><span>Dinero</span></button
+        ><button data-view="tienda"><img src="https://cdn3.emoji.gg/emojis/7182-shop-w.png" alt="Tienda" class="nav-icon"><span>Tienda</span></button
+        ><button data-view="comportamiento"><img src="https://images.emojiterra.com/twitter/v12.1.5/512px/1f4dd.png" alt="Comportamiento" class="nav-icon"><span>Comportamiento</span></button
+        ><button data-view="trabajos"><img src="https://images.emojiterra.com/google/noto-emoji/unicode-15/color/512px/1f4bc.png" alt="Trabajos" class="nav-icon"><span>Trabajos</span></button><button data-view="encuestas"><img src="data:image/jpeg;base64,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" alt="Fuerza Pública" class="nav-icon"><span>Fuerza Pública</span></button><button data-view="twitter"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Logo_of_Twitter.svg/3840px-Logo_of_Twitter.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" alt="Twitter" class="nav-icon"><span>Twitter</span></button>
+      </nav>
+      <section id="dinero" class="view active">
+        <div class="section">
+          <h2>Gestión de dinero</h2>
+          <p>
+            Elige el usuario del servidor dentro de cada operación. No necesitas
+            copiar Discord IDs.
+          </p>
+          <div class="forms">
+            <div class="formbox">
+              <h3>💰 Añadir dinero</h3>
+              <form class="form operation" data-action="add_money">
+                <div class="picker">
+                  <label>Elegir ciudadano</label
+                  ><input
+                    class="user-search"
+                    autocomplete="off"
+                    placeholder="Busca por nombre o usuario..."
+                    required
+                  />
+                  <div class="results"></div>
+                  <input type="hidden" name="discordId" />
+                </div>
+                <label
+                  >¿Dónde agregar?<select name="tipoDinero" required>
+                    <option value="billetera">💵 Billetera / Mano</option>
+                    <option value="banco">💳 Nequi / Banco</option>
+                  </select></label
+                >
+                <label
+                  >Monto<input
+                    name="monto"
+                    type="number"
+                    min="1"
+                    step="1"
+                    required /></label
+                ><button class="btn gold">Añadir dinero</button>
+              </form>
+              <div class="status"></div>
+            </div>
+            <div class="formbox">
+              <h3>➖ Retirar dinero</h3>
+              <form class="form operation" data-action="remove_money">
+                <div class="picker">
+                  <label>Elegir ciudadano</label
+                  ><input
+                    class="user-search"
+                    autocomplete="off"
+                    placeholder="Busca por nombre o usuario..."
+                    required
+                  />
+                  <div class="results"></div>
+                  <input type="hidden" name="discordId" />
+                </div>
+                <label
+                  >¿De dónde retirar?<select name="tipoDinero" required>
+                    <option value="billetera">💵 Billetera / Mano</option>
+                    <option value="banco">💳 Nequi / Banco</option>
+                  </select></label
+                >
+                <label
+                  >Monto<input
+                    name="monto"
+                    type="number"
+                    min="1"
+                    step="1"
+                    required /></label
+                ><button class="btn red">Retirar dinero</button>
+              </form>
+              <div class="status"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="tienda" class="view">
+        <div class="section">
+          <h2>🛍️ Objetos de la tienda</h2>
+          <p>
+            Todos los objetos publicados aparecen aquí. Cada objeto tiene su
+            propio botón de eliminar.
+          </p>
+          <button id="abrir-item" class="btn gold">＋ Registrar objeto</button>
+          <div id="catalogo-status" class="status"></div>
+          <div id="catalogo" class="catalog">
+            <div class="empty">Cargando objetos...</div>
+          </div>
+          <div
+            id="item-panel"
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="item-title"
+          >
+            <div class="modal-card">
+              <div class="modal-head">
+                <h3 id="item-title">＋ Registrar objeto nuevo</h3>
+                <button
+                  type="button"
+                  class="close-modal"
+                  id="cerrar-item"
+                  aria-label="Cerrar"
+                >
+                  ×
+                </button>
+              </div>
+              <form id="item-form" class="form">
+                <div class="row">
+                  <label
+                    >Nombre<input
+                      name="nombre"
+                      maxlength="100"
+                      required /></label
+                  ><label
+                    >Precio<input
+                      name="precio"
+                      type="number"
+                      min="0"
+                      step="1"
+                      required
+                  /></label>
+                </div>
+                <div class="row">
+                  <label
+                    >Emoji<input
+                      name="emoji"
+                      placeholder="📦 o emoji personalizado"
+                      required /></label
+                  ><label
+                    >Tipo<select name="tipo">
+                      <option value="objeto">📦 Objeto</option>
+                      <option value="vehiculo">🚘 Vehículo</option>
+                      <option value="documento">📄 Documento</option>
+                    </select></label
+                  >
+                </div>
+                <label
+                  >Descripción<textarea
+                    name="descripcion"
+                    maxlength="1000"
+                  ></textarea></label
+                ><button class="btn gold">Guardar objeto</button>
+              </form>
+              <div id="item-status" class="status"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="comportamiento" class="view">
+        <div class="subnav">
+          <button class="active" data-behavior-panel="agregar-usuario">
+            ＋ Agregar comportamiento</button
+          ><button data-behavior-panel="ver-comportamiento">
+            👁️ Ver comportamiento
+          </button>
+        </div>
+        <div id="agregar-usuario" class="behavior-panel section">
+          <h2>＋ Agregar usuario</h2>
+          <p>Elige un usuario y registra una nota o una sanción.</p>
+          <div class="picker">
+            <label>Elegir ciudadano</label
+            ><input
+              id="add-behavior-search"
+              class="user-search"
+              autocomplete="off"
+              placeholder="Busca por nombre o usuario..."
+            />
+            <div id="add-behavior-results" class="results"></div>
+          </div>
+          <div id="add-behavior-selected" class="status">
+            Ningún ciudadano seleccionado.
+          </div>
+          <div class="forms">
+            <div class="formbox">
+              <h3>📝 Nueva nota</h3>
+              <form class="form operation behavior-form" data-action="add_nota">
+                <input type="hidden" name="discordId" /><textarea
+                  name="contenido"
+                  placeholder="Escribe la nota..."
+                  required
+                  maxlength="2000"
+                ></textarea
+                ><button class="btn">Guardar nota</button>
+              </form>
+              <div class="status"></div>
+            </div>
+            <div class="formbox">
+              <h3>⚠️ Nueva sanción</h3>
+              <form
+                class="form operation behavior-form"
+                data-action="add_sancion"
+              >
+                <input type="hidden" name="discordId" /><textarea
+                  name="motivo"
+                  placeholder="Escribe el motivo de la sanción..."
+                  required
+                  maxlength="2000"
+                ></textarea
+                ><button class="btn red">Guardar sanción</button>
+              </form>
+              <div class="status"></div>
+            </div>
+          </div>
+        </div>
+        <div
+          id="ver-comportamiento"
+          class="behavior-panel section"
+          style="display: none"
+        >
+          <h2>👁️ Ver comportamiento</h2>
+          <p>
+            Selecciona un usuario para consultar únicamente sus notas y
+            sanciones.
+          </p>
+          <div class="picker">
+            <label>Elegir ciudadano</label
+            ><input
+              id="view-behavior-search"
+              class="user-search"
+              autocomplete="off"
+              placeholder="Busca por nombre o usuario..."
+            />
+            <div id="view-behavior-results" class="results"></div>
+          </div>
+          <div id="view-behavior-selected" class="status">
+            Ningún ciudadano seleccionado.
+          </div>
+          <div class="behavior-tabs">
+            <button class="active" data-record="notas">📝 Notas</button
+            ><button data-record="sanciones">⚠️ Sanciones</button>
+          </div>
+          <div id="records" class="records">
+            <div class="empty">
+              Selecciona un ciudadano para ver su comportamiento.
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="encuestas" class="view">
+        <div id="fuerzas-menu" class="section">
+          <h2>🛡️ Fuerza Pública</h2><p>Selecciona la fuerza que deseas administrar.</p>
+          <div class="force-grid"><button type="button" data-force-select="policia_nacional"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Escudo_Polic%C3%ADa_Nacional_de_Colombia.jpg/500px-Escudo_Polic%C3%ADa_Nacional_de_Colombia.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" alt="Policía Nacional" class="force-icon"><strong>Policía Nacional</strong></button><button type="button" data-force-select="copes"><img src="https://images-ext-1.discordapp.net/external/HdwP0FzxBb1n8exEEiPgyOZpXYCFymaDQkxOPaTxhyI/%3Fsize%3D2048/https/cdn.discordapp.com/icons/1540802407725006948/9bf22072250b85c91d71c50fb8c580ab.png?format=webp&quality=lossless" alt="COPES" class="force-icon"><strong>COPES</strong></button><button type="button" data-force-select="ejercito"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DMCT8g_E6fD8SutuHe9_Trdl8cHbfxW0Gd-LmqvOw&s=10" alt="Ejército" class="force-icon"><strong>Ejército</strong></button><button type="button" data-force-select="fiscalia"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRGiTKvan9f4-nldXzSvM1mTa4lvZu6daurQNgkCNGaQ&s=10" alt="Fiscalía" class="force-icon"><strong>Fiscalía</strong></button></div>
+        </div>
+        <div id="encuestas-panel" hidden>
+        <button id="volver-fuerzas" class="btn ghost" type="button">← Volver a Fuerza Pública</button>
+        <div class="selected-force-title">Fuerza seleccionada: <strong id="fuerza-seleccionada">Policía Nacional</strong></div>
+        <div class="encuestas-hero"><div><h2>📋 Centro de formularios</h2><p>Configura una encuesta reutilizable por facción, publícala y administra sus resultados.</p></div><div class="mark">✦</div></div>
+        <div class="subnav" id="encuestas-subnav">
+          <button class="active" type="button" data-encuesta-vista="configurar">⚙️ Configurar encuesta</button>
+          <button type="button" data-encuesta-vista="publicar">📢 Publicar</button>
+          <button type="button" data-encuesta-vista="resultados">📊 Resultados</button>
+        </div>
+        <div id="encuestas-configurar" class="encuesta-subvista">
+        <div class="section">
+          <div class="section-heading"><div><h2>🛡️ Formularios Fuerza Pública</h2><p>Configura, publica y revisa las encuestas de cada fuerza desde esta misma página.</p></div></div>
+          <form id="encuesta-form" class="form">
+            <input type="hidden" name="encuestaId" value="">
+            <input type="hidden" name="fuerza" value="policia_nacional">
+            <label>Título<input name="titulo" minlength="4" maxlength="120" required placeholder="Ej. Formulario de ingreso Policía Nacional"></label>
+            <label>Descripción<textarea name="descripcion" maxlength="1500"></textarea></label>
+            <label>Mínimo de aprobación<input name="minimoAprobacion" type="number" min="67" max="100" value="67" required></label>
+            <div class="section-heading"><h3>Preguntas</h3><button id="agregar-pregunta-encuesta" class="btn" type="button">＋ Agregar pregunta</button></div>
+            <div id="preguntas-encuesta"></div>
+            <button class="btn gold" type="submit">Guardar configuración</button><div id="encuesta-status" class="status"></div>
+          </form>
+        </div>
+        </div>
+        <div id="encuestas-publicar" class="encuesta-subvista" hidden>
+          <div class="section"><div class="section-heading"><div><h2>📢 Publicar encuestas</h2><p>Las encuestas creadas desde Configurar se publican y llegan al canal de Discord automáticamente.</p></div><button id="actualizar-publicadas" class="btn" type="button">Actualizar</button></div><div id="encuestas-publicadas" class="records"><div class="empty">Carga las encuestas publicadas.</div></div></div>
+        </div>
+        <div id="encuestas-resultados" class="encuesta-subvista" hidden>
+          <div class="section"><div class="section-heading"><div><h2>📊 Resultados</h2><p>Elige una encuesta para revisar respuestas, calificar abiertas y cerrar.</p></div><button id="actualizar-encuestas" class="btn" type="button">Actualizar</button></div><div id="encuestas-lista" class="records"><div class="empty">Carga las encuestas para ver resultados.</div></div><div id="encuesta-detalle" class="records"></div></div>
+        </div>
+        <div id="revision-usuario-modal" class="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="revision-usuario-titulo" hidden>
+          <div class="modal-card"><div class="modal-head"><h3 id="revision-usuario-titulo">👤 Revisión del usuario</h3><button type="button" class="close-modal" id="cerrar-revision-usuario">×</button></div><div id="revision-usuario-contenido"></div></div>
+        </div>
+        <div id="publicar-encuesta-modal" class="modal" role="dialog" aria-modal="true">
+          <div class="modal-card"><div class="modal-head"><h3>📢 Publicar encuesta</h3><button type="button" class="close-modal" id="cerrar-publicar-encuesta">×</button></div>
+            <p id="publicar-encuesta-nombre" class="status"></p>
+            <form id="publicar-encuesta-form" class="form"><input type="hidden" name="id"><label>Fecha y hora de cierre<input name="fechaCierre" type="datetime-local" required></label><button class="btn gold" type="submit">Publicar ahora</button><div id="publicar-encuesta-status" class="status"></div></form>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section id="twitter" class="view">
+        <div class="section">
+          <div class="section-heading"><div><h2>🐦 Verificación de Twitter</h2><p>Verifica o quita la verificación de las cuentas ciudadanas.</p></div></div>
+          <div id="twitter-status" class="status"></div>
+          <div id="twitter-cuentas" class="catalog"><div class="empty">Cargando cuentas...</div></div>
+        </div>
+      </section>
+      <section id="trabajos" class="view">
+        <div class="section">
+          <div class="section-heading"><div><h2>💼 Trabajos disponibles</h2><p>Administra los convenios laborales guardados en data/trabajos.json.</p></div><button id="abrir-trabajo" class="btn gold">＋ Agregar trabajo</button></div>
+          <div id="trabajos-status" class="status"></div>
+          <div id="trabajos-lista" class="catalog"><div class="empty">Cargando trabajos...</div></div>
+        </div>
+      </section>
+      <div id="trabajo-panel" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-card"><div class="modal-head"><h3>＋ Agregar trabajo</h3><button type="button" class="close-modal" id="cerrar-trabajo">×</button></div>
+          <form id="trabajo-form" class="form">
+            <label>ID del rol de Discord<input name="rolId" inputmode="numeric" pattern="\d{10,25}" required placeholder="Ej. 1500316176960716940"></label>
+            <label>Nombre del trabajo<input name="rolNombre" required maxlength="100" placeholder="Ej. Policía Metropolitana"></label>
+            <div class="row"><label>Pago<input name="pago" type="number" min="1" step="1" required></label><label>Cada<input name="tiempo" type="number" min="1" step="1" required></label></div>
+            <label>Unidad<select name="unidad" required><option value="minutos">Minutos</option><option value="horas">Horas</option><option value="dias">Días</option></select></label>
+            <button class="btn gold">Guardar trabajo</button><div id="trabajo-status" class="status"></div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <div id="nieve" aria-hidden="true"></div>
+
+    <script>
+      /* ===== Nieve de Navidad (igual que iniciar sesión) ===== */
+      (function () {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const contenedor = document.getElementById("nieve");
+        const esMovil = window.innerWidth < 760;
+        const total = esMovil ? 26 : 60;
+        for (let i = 0; i < total; i++) {
+          const copo = document.createElement("span");
+          copo.className = "copo";
+          const tamano = 3 + Math.random() * 7;
+          copo.style.width = tamano + "px";
+          copo.style.height = tamano + "px";
+          copo.style.left = Math.random() * 100 + "%";
+          copo.style.opacity = 0.35 + Math.random() * 0.6;
+          copo.style.setProperty("--der", (Math.random() * 120 - 60) + "px");
+          copo.style.animationDuration = 9 + Math.random() * 14 + "s";
+          copo.style.animationDelay = -Math.random() * 20 + "s";
+          contenedor.appendChild(copo);
+        }
+      })();
+
+      let usuarios = [];
+      let seleccionado = null;
+      let registroActivo = "notas";
+      const texto = (u) =>
+        `${u.nombre || u.username} ${u.username || ""} ${u.id}`.toLowerCase();
+      function pintarResultados(input, box, alSeleccionar) {
+        const q = input.value.trim().toLowerCase();
+        const lista = usuarios
+          .filter((u) => !q || texto(u).includes(q))
+          .slice(0, 80);
+        box.innerHTML = lista.length
+          ? lista
+              .map(
+                (u) =>
+                  `<button type="button" class="option" data-id="${u.id}">${u.avatar ? `<img src="${u.avatar}" alt="">` : "👤"}<span><b>${u.nombre || u.username}</b><small>${u.username} · ${u.id}</small></span></button>`,
+              )
+              .join("")
+          : '<div class="option">No se encontraron usuarios.</div>';
+        box.classList.add("open");
+        box.querySelectorAll("[data-id]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const u = usuarios.find((x) => x.id === b.dataset.id);
+            alSeleccionar(u);
+            box.classList.remove("open");
+          }),
+        );
+      }
+      function configurarPicker(root, callback) {
+        const input = root.querySelector(".user-search"),
+          box = root.querySelector(".results");
+        input.addEventListener("input", () =>
+          pintarResultados(input, box, callback),
+        );
+        input.addEventListener("focus", () =>
+          pintarResultados(input, box, callback),
+        );
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest(".picker")) box.classList.remove("open");
+        });
+      }
+      function seleccionarEnForm(form, u) {
+        form.querySelector('input[name="discordId"]').value = u.id;
+        form.querySelector(".user-search").value = u.nombre || u.username;
+      }
+      function configurarComportamiento() {
+        const root = document.querySelector("#ver-comportamiento"),
+          input = root.querySelector("#view-behavior-search"),
+          box = root.querySelector("#view-behavior-results");
+        configurarPicker(root, (u) => {
+          seleccionado = u;
+          input.value = u.nombre || u.username;
+          document.querySelector("#view-behavior-selected").textContent =
+            `✅ ${u.nombre || u.username} · ${u.id}`;
+          cargarComportamiento();
+        });
+      }
+      async function cargarComportamiento() {
+        if (!seleccionado) return;
+        const r = await fetch(
+            `/api/fundacion/comportamiento/${seleccionado.id}`,
+            { cache: "no-store" },
+          ),
+          d = await r.json();
+        if (!r.ok) {
+          document.querySelector("#records").innerHTML =
+            `<div class="empty">${d.error || "No se pudo cargar."}</div>`;
+          return;
+        }
+        const datos = d[registroActivo] || [];
+        document.querySelector("#records").innerHTML = datos.length
+          ? datos
+              .map((x, indice) => `<article class="record ${registroActivo === "sanciones" ? "sancion" : ""}"><div class="record-line"><div><strong>${registroActivo === "sanciones" ? "⚠️ " + (x.motivo || "Sanción") : "📝 " + (x.contenido || "Nota")}</strong><small>${x.autorTag || "Fundación"} · ${x.fecha ? new Date(x.fecha).toLocaleString("es-CO") : ""}</small></div><button class="btn red btn-small cancel-record" data-index="${indice}">Cancelar</button></div></article>`)
+              .join("")
+          : '<div class="empty">Este usuario no tiene ' +
+            registroActivo +
+            " registradas.</div>";
+        document.querySelectorAll(".cancel-record").forEach((b) => b.addEventListener("click", () => cancelarRegistro(b.dataset.index)));
+      }
+      async function cancelarRegistro(indice) {
+        if (!seleccionado || !confirm("¿Cancelar este registro de comportamiento?")) return;
+        const tipo = registroActivo === "sanciones" ? "sancion" : "nota";
+        const r = await fetch(`/api/fundacion/comportamiento/${seleccionado.id}/${tipo}/${indice}`, { method: "DELETE" });
+        const d = await r.json();
+        if (!r.ok) return alert(d.error || "No se pudo cancelar el registro.");
+        cargarComportamiento();
+      }
+      document.querySelectorAll(".nav button").forEach((b) =>
+        b.addEventListener("click", () => {
+          document
+            .querySelectorAll(".nav button")
+            .forEach((x) => x.classList.remove("active"));
+          document
+            .querySelectorAll(".view")
+            .forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          document.querySelector("#" + b.dataset.view).classList.add("active");
+          if (b.dataset.view === "tienda") cargarCatalogo();
+          if (b.dataset.view === "trabajos") cargarTrabajos();
+          if (b.dataset.view === "encuestas") { document.querySelector("#fuerzas-menu").hidden = false; document.querySelector("#encuestas-panel").hidden = true; }
+        }),
+      );
+      document.querySelectorAll("[data-record]").forEach((b) =>
+        b.addEventListener("click", () => {
+          document
+            .querySelectorAll("[data-record]")
+            .forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          registroActivo = b.dataset.record;
+          cargarComportamiento();
+        }),
+      );
+      document.querySelectorAll("[data-behavior-panel]").forEach((b) =>
+        b.addEventListener("click", () => {
+          document
+            .querySelectorAll("[data-behavior-panel]")
+            .forEach((x) => x.classList.remove("active"));
+          document
+            .querySelectorAll(".behavior-panel")
+            .forEach((x) => (x.style.display = "none"));
+          b.classList.add("active");
+          document.querySelector("#" + b.dataset.behaviorPanel).style.display =
+            "block";
+        }),
+      );
+      const itemModal = document.querySelector("#item-panel");
+      document.querySelector("#abrir-item").addEventListener("click", () => {
+        itemModal.classList.add("open");
+        document.querySelector("#item-form input[name=nombre]").focus();
+      });
+      document
+        .querySelector("#cerrar-item")
+        .addEventListener("click", () => itemModal.classList.remove("open"));
+      itemModal.addEventListener("click", (e) => {
+        if (e.target === itemModal) itemModal.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") itemModal.classList.remove("open");
+      });
+      async function cargarCatalogo() {
+        const box = document.querySelector("#catalogo");
+        box.innerHTML = '<div class="empty">Cargando objetos...</div>';
+        try {
+          const r = await fetch("/api/fundacion/catalogo", {
+              cache: "no-store",
+            }),
+            d = await r.json();
+          if (!r.ok) {
+            box.innerHTML = `<div class="empty">${d.error || "No se pudo cargar la tienda."}</div>`;
+            return;
+          }
+          const items = d.tienda || [];
+          box.innerHTML = items.length
+            ? items
+                .map(
+                  (x) =>
+                    `<article class="product"><div><h3>${x.emoji || "📦"} ${x.nombre || "Producto"}</h3><p>${x.descripcion || "Sin descripción"} · <span class="price">$${Number(x.precio || 0).toLocaleString("es-CO")}</span></p></div><button class="btn red delete-item" data-id="${x.id || x.itemId}">Eliminar</button></article>`,
+                )
+                .join("")
+            : '<div class="empty">No hay objetos publicados.</div>';
+          box
+            .querySelectorAll(".delete-item")
+            .forEach((b) =>
+              b.addEventListener("click", () => eliminarObjeto(b.dataset.id)),
+            );
+        } catch (error) {
+          box.innerHTML = `<div class="empty">❌ No se pudo conectar con la tienda: ${error.message}</div>`;
+        }
+      }
+      async function eliminarObjeto(id) {
+        if (!confirm("¿Eliminar este objeto de la tienda?")) return;
+        const r = await fetch(
+            `/api/fundacion/catalogo/${encodeURIComponent(id)}`,
+            { method: "DELETE" },
+          ),
+          d = await r.json();
+        if (!r.ok) {
+          document.querySelector("#catalogo-status").textContent =
+            "❌ " + (d.error || "No se pudo eliminar");
+          return;
+        }
+        document.querySelector("#catalogo-status").textContent =
+          "✅ Objeto eliminado y log enviado.";
+        cargarCatalogo();
+      }
+      async function cargarTrabajos() {
+        const box = document.querySelector("#trabajos-lista");
+        box.innerHTML = '<div class="empty">Cargando trabajos...</div>';
+        const r = await fetch("/api/fundacion/trabajos", { cache: "no-store" });
+        const d = await r.json();
+        if (!r.ok) { box.innerHTML = `<div class="empty">${d.error || "No se pudieron cargar los trabajos."}</div>`; return; }
+        const trabajos = d.trabajos || [];
+        box.innerHTML = trabajos.length ? trabajos.map((x) => `<article class="product"><div><h3>💼 ${x.rolNombre || x.rolId}</h3><p>Pago: <span class="price">$${Number(x.pago || 0).toLocaleString("es-CO")}</span> · Cada ${x.tiempo} ${x.unidad}</p><small>Rol: ${x.rolId}</small></div><button class="btn red delete-work" data-id="${x.id}">Eliminar</button></article>`).join("") : '<div class="empty">No hay trabajos configurados.</div>';
+        box.querySelectorAll(".delete-work").forEach((b) => b.addEventListener("click", () => eliminarTrabajo(b.dataset.id)));
+      }
+      async function eliminarTrabajo(id) {
+        if (!confirm("¿Eliminar este trabajo?")) return;
+        const r = await fetch(`/api/fundacion/trabajos/${encodeURIComponent(id)}`, { method: "DELETE" });
+        const d = await r.json();
+        document.querySelector("#trabajos-status").textContent = r.ok ? "✅ Trabajo eliminado y log enviado." : `❌ ${d.error || "No se pudo eliminar"}`;
+        if (r.ok) cargarTrabajos();
+      }
+      const trabajoModal = document.querySelector("#trabajo-panel");
+      document.querySelector("#abrir-trabajo").addEventListener("click", () => trabajoModal.classList.add("open"));
+      document.querySelector("#cerrar-trabajo").addEventListener("click", () => trabajoModal.classList.remove("open"));
+      trabajoModal.addEventListener("click", (e) => { if (e.target === trabajoModal) trabajoModal.classList.remove("open"); });
+      document.querySelector("#trabajo-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const status = document.querySelector("#trabajo-status"), data = Object.fromEntries(new FormData(e.target));
+        data.accion = "add_trabajo"; status.textContent = "Guardando...";
+        const r = await fetch("/api/fundacion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        const d = await r.json();
+        status.textContent = r.ok ? "✅ Trabajo guardado y log enviado." : `❌ ${d.error || "No se pudo guardar"}`;
+        if (r.ok) { e.target.reset(); trabajoModal.classList.remove("open"); cargarTrabajos(); }
+      });
+      document
+        .querySelector("#item-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const s = document.querySelector("#item-status"),
+            data = Object.fromEntries(new FormData(e.target));
+          data.accion = "add_item";
+          s.textContent = "Publicando...";
+          const r = await fetch("/api/fundacion", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }),
+            d = await r.json();
+          if (!r.ok) {
+            s.className = "status error";
+            s.textContent = "❌ " + (d.error || "No se pudo publicar");
+            return;
+          }
+          s.className = "status success";
+          s.textContent = "✅ Objeto añadido y log enviado.";
+          e.target.reset();
+          cargarCatalogo();
+        });
+      document.querySelectorAll(".operation").forEach((form) =>
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const s = form.parentElement.querySelector(".status"),
+            data = Object.fromEntries(new FormData(form));
+          data.accion = form.dataset.action;
+          if (
+            ["add_nota", "add_sancion"].includes(data.accion) &&
+            !/^\d{10,25}$/.test(String(data.discordId || ""))
+          ) {
+            s.className = "status error";
+            s.textContent =
+              "❌ Primero debes seleccionar un ciudadano de la lista.";
+            return;
+          }
+          s.textContent = "Procesando...";
+          const r = await fetch("/api/fundacion", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }),
+            d = await r.json();
+          if (!r.ok) {
+            s.className = "status error";
+            s.textContent = "❌ " + (d.error || "No se pudo completar");
+            return;
+          }
+          s.className = "status success";
+          s.textContent =
+            "✅ Guardado correctamente y enviado al canal de logs.";
+          form.reset();
+          if (form.classList.contains("behavior-form")) {
+            document.querySelector("#add-behavior-selected").textContent =
+              "Ningún ciudadano seleccionado.";
+            cargarComportamiento();
+          }
+        }),
+      );
+      function renumerarPreguntasEncuesta() {
+        document.querySelectorAll("#preguntas-encuesta .encuesta-pregunta").forEach((box, indice) => {
+          const numero = indice + 1;
+          box.dataset.numero = numero;
+          const titulo = box.querySelector(".record-line strong");
+          if (titulo) titulo.textContent = `Pregunta ${numero}`;
+          box.querySelectorAll(".correcta-opcion").forEach((radio) => { radio.name = `correcta-${numero}`; });
+        });
+        numeroPreguntaEncuesta = document.querySelectorAll("#preguntas-encuesta .encuesta-pregunta").length;
+      }
+      function agregarPreguntaEncuesta() {
+        numeroPreguntaEncuesta += 1;
+        const n = numeroPreguntaEncuesta;
+        const box = document.createElement("article");
+        box.className = "record encuesta-pregunta";
+        box.dataset.numero = n;
+        box.innerHTML = `<div class="record-line"><div><strong>Pregunta ${n}</strong></div><button type="button" class="btn red btn-small eliminar-pregunta">Eliminar</button></div><label>Pregunta<textarea class="texto-pregunta" maxlength="500" required></textarea></label><label>Tipo<select class="tipo-pregunta"><option value="abierta">Abierta</option><option value="cerrada">Cerrada</option></select></label><div class="opciones-pregunta" hidden><div class="opciones-lista"></div><button type="button" class="btn btn-small agregar-opcion">＋ Agregar respuesta</button></div>`;
+        const opciones = box.querySelector(".opciones-lista");
+        const agregarOpcion = () => { const fila = document.createElement("label"); fila.className = "row"; fila.innerHTML = `<span>Respuesta <input class="texto-opcion" maxlength="200" required></span><span>Correcta <input class="correcta-opcion" type="radio" name="correcta-${n}"></span>`; opciones.append(fila); };
+        box.querySelector(".tipo-pregunta").addEventListener("change", (e) => { box.querySelector(".opciones-pregunta").hidden = e.target.value !== "cerrada"; if (e.target.value === "cerrada" && !opciones.children.length) { agregarOpcion(); agregarOpcion(); } });
+        box.querySelector(".agregar-opcion").addEventListener("click", agregarOpcion);
+        box.querySelector(".eliminar-pregunta").addEventListener("click", () => { box.remove(); renumerarPreguntasEncuesta(); });
+        document.querySelector("#preguntas-encuesta").append(box);
+        renumerarPreguntasEncuesta();
+      }
+      async function cargarEncuestas() {
+        const lista = document.querySelector("#encuestas-lista");
+        lista.innerHTML = '<div class="empty">Cargando encuestas...</div>';
+        const r = await fetch("/api/fundacion/encuestas", { cache: "no-store" });
+        const d = await r.json();
+        if (!r.ok) { lista.innerHTML = `<div class="empty">${d.error || "No se pudieron cargar las encuestas."}</div>`; return; }
+        lista.innerHTML = (d.encuestas || []).length ? d.encuestas.map((x) => `<article class="record result-card"><div class="record-line"><div><strong>📋 ${x.titulo}</strong><small>🛡️ ${x.fuerzaNombre} · ${x.estado} · 📝 ${x.preguntas} pregunta(s)</small></div><span class="pill">👥 ${x.respuestas} respuesta(s)</span></div><div class="result-summary"><div class="result-stat"><small>Estado</small><strong>${x.estado === "activa" ? "🟢 Activa" : x.estado === "cerrada" ? "🔴 Cerrada" : "🟡 Borrador"}</strong></div><div class="result-stat"><small>Porcentaje mínimo</small><strong>${x.minimoAprobacion}%</strong></div><div class="result-stat"><small>Cierre</small><strong>${x.fechaCierre ? new Date(x.fechaCierre).toLocaleDateString("es-CO") : "—"}</strong></div></div><div class="result-actions"><button class="btn btn-small ver-encuesta" data-id="${x.id}">📊 Ver resultados</button></div></article>`).join("") : '<div class="empty">Aún no hay encuestas creadas.</div>';
+        lista.querySelectorAll(".ver-encuesta").forEach((b) => b.addEventListener("click", () => cargarDetalleEncuesta(b.dataset.id)));
+      }
+      async function cargarDetalleEncuesta(id) {
+        const r = await fetch(`/api/fundacion/encuestas/${encodeURIComponent(id)}`, { cache: "no-store" });
+        const d = await r.json();
+        const box = document.querySelector("#encuesta-detalle");
+        if (!r.ok) { box.innerHTML = `<div class="empty">${d.error || "No se pudo cargar el resultado."}</div>`; return; }
+        const encuesta = d.encuesta;
+        const encuestaAbierta = encuesta.estado === "activa" && (!encuesta.fechaCierre || new Date(encuesta.fechaCierre).getTime() > Date.now());
+        const respuestas = encuesta.respuestas || [];
+        const completas = respuestas.filter((u) => u.resultado?.completo).length;
+        const pendientes = respuestas.length - completas;
+        const estadoTexto = encuestaAbierta ? "🟢 Se puede calificar" : encuesta.estado === "cerrada" ? "🔴 Encuesta cerrada" : "🟡 Borrador";
+        box.innerHTML = `<article class="record"><div class="record-line"><div><strong>📊 ${encuesta.titulo}</strong><small>🛡️ ${encuesta.fuerzaNombre} · ${estadoTexto} · mínimo ${encuesta.minimoAprobacion}%</small></div><span class="pill">👥 ${respuestas.length} usuario(s)</span></div><div class="result-summary"><div class="result-stat"><small>Usuarios</small><strong>${respuestas.length}</strong></div><div class="result-stat"><small>Calificados</small><strong>${completas}</strong></div><div class="result-stat"><small>${encuestaAbierta ? "Pendientes" : "No calificados"}</small><strong>${pendientes}</strong></div></div><div class="user-picker">${respuestas.length ? respuestas.map((u, i) => { const completo = Boolean(u.resultado?.completo); const porcentaje = completo ? `${u.resultado.porcentaje}%` : (encuestaAbierta ? "⏳ Pendiente" : "⚠️ No calificado"); const estado = completo ? (u.resultado.aprobado ? "✅ Aprobó" : "❌ No aprobó") : (encuestaAbierta ? "✎ Revisar" : "⚠️ Esta encuesta no se calificó"); return `<button type="button" class="user-result-button" data-user-index="${i}"><span>👤 <strong>${u.usuarioNombre || "Usuario"}</strong><small>${estado}</small></span><span class="score">${porcentaje} → Ver</span></button>`; }).join("") : '<div class="empty">📭 Todavía no hay usuarios que hayan respondido.</div>'}</div><div class="result-actions"><button class="btn red cerrar-encuesta" data-id="${encuesta.id}" ${!encuestaAbierta ? "disabled" : ""}>📣 Publicar resultados y cerrar</button></div></article>`;
+        const modal = document.querySelector("#revision-usuario-modal");
+        const contenido = document.querySelector("#revision-usuario-contenido");
+        const abrirUsuario = (indice) => {
+          const usuario = respuestas[indice];
+          const completo = Boolean(usuario.resultado?.completo);
+          const puedeCalificar = encuestaAbierta && !completo;
+          document.querySelector("#revision-usuario-titulo").textContent = `👤 ${usuario.usuarioNombre || "Usuario"}`;
+          contenido.innerHTML = `<div class="result-summary"><div class="result-stat"><small>Estado</small><strong>${completo ? (usuario.resultado.aprobado ? "✅ Aprobó" : "❌ No aprobó") : (encuestaAbierta ? "⏳ Pendiente" : "⚠️ No calificado")}</strong></div><div class="result-stat"><small>Porcentaje</small><strong>${completo ? `${usuario.resultado.porcentaje}%` : "—"}</strong></div><div class="result-stat"><small>Respondió</small><strong>${usuario.respondidaEn ? new Date(usuario.respondidaEn).toLocaleDateString("es-CO") : "—"}</strong></div></div>${completo ? '<div class="result-note done">✅ Esta encuesta ya está calificada. Revisa abajo las respuestas buenas y malas.</div>' : puedeCalificar ? '<div class="result-note pending">✎ Elige Buena o Mala en cada respuesta abierta.</div>' : '<div class="result-note closed">⚠️ Esta encuesta no se calificó porque ya cerró.</div>'}${(usuario.respuestas || []).map((a, n) => { const p = encuesta.preguntas.find((q) => q.id === a.preguntaId); const esCerrada = p?.tipo === "cerrada"; const correcta = esCerrada && Number(a.valor) === Number(p.correcta); const respuesta = esCerrada ? (p.opciones?.[a.valor] || "Sin respuesta") : (a.valor || "Sin respuesta"); const clase = esCerrada ? (correcta ? "good" : "bad") : ""; const marca = esCerrada ? `<span class="review-label ${correcta ? "good" : "bad"}">${correcta ? "✅ CORRECTA" : "❌ INCORRECTA"}</span>` : ""; const accion = !esCerrada ? (puedeCalificar ? `<button type="button" class="btn btn-small calificar-modal" data-calificacion="buena" data-user="${usuario.usuarioId}" data-pregunta="${p.id}" data-encuesta="${encuesta.id}">✅ Buena</button> <button type="button" class="btn red btn-small calificar-modal" data-calificacion="mala" data-user="${usuario.usuarioId}" data-pregunta="${p.id}" data-encuesta="${encuesta.id}">❌ Mala</button>` : `<span class="review-label ${completo ? "good" : "bad"}">${completo ? `✅ Calificada: ${a.calificacion === 1 ? "Buena" : "Mala"}` : "⚠️ Sin calificar"}</span>`) : `<small>Respuesta correcta: ${p.opciones?.[p.correcta] || "—"}</small>`; return `<div class="review-question ${clase}"><strong>${n + 1}. ${p?.texto || "Pregunta"}${marca}</strong><div class="review-answer">💬 ${respuesta}</div><div class="review-answer">${accion}</div></div>`; }).join("")}`;
+          modal.hidden = false; modal.classList.add("open");
+          contenido.querySelectorAll(".calificar-modal").forEach((b) => b.addEventListener("click", async () => { const rr = await fetch(`/api/fundacion/encuestas/${b.dataset.encuesta}/calificar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuarioId: b.dataset.user, preguntaId: b.dataset.pregunta, calificacion: b.dataset.calificacion }) }); if (!rr.ok) { contenido.insertAdjacentHTML("afterbegin", `<div class="result-note closed">⚠️ No se pudo guardar la calificación. La encuesta puede haber cerrado o la respuesta ya puede estar calificada.</div>`); return; } cerrarRevisionUsuario(); await cargarDetalleEncuesta(encuesta.id); }));
+        };
+        box.querySelectorAll(".user-result-button").forEach((b) => b.addEventListener("click", () => abrirUsuario(Number(b.dataset.userIndex))));
+        box.querySelector(".cerrar-encuesta")?.addEventListener("click", async () => { if (!confirm("¿Cerrar y publicar los resultados?")) return; await fetch(`/api/fundacion/encuestas/${encuesta.id}/cerrar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); cargarDetalleEncuesta(encuesta.id); cargarEncuestas(); });
+      }
+      function cerrarRevisionUsuario() { const modal = document.querySelector("#revision-usuario-modal"); modal.classList.remove("open"); modal.hidden = true; }
+      document.querySelector("#cerrar-revision-usuario").addEventListener("click", cerrarRevisionUsuario);
+      document.querySelector("#revision-usuario-modal").addEventListener("click", (event) => { if (event.target.id === "revision-usuario-modal") cerrarRevisionUsuario(); });
+      function mostrarVistaEncuesta(vista) {
+        document.querySelectorAll("#encuestas-subnav [data-encuesta-vista]").forEach((b) => b.classList.toggle("active", b.dataset.encuestaVista === vista));
+        document.querySelectorAll("#encuestas .encuesta-subvista").forEach((box) => { box.hidden = box.id !== `encuestas-${vista}`; });
+        if (vista === "resultados") cargarEncuestas();
+        if (vista === "publicar") cargarPublicadas();
+      }
+      async function cargarPublicadas() {
+        const box = document.querySelector("#encuestas-publicadas");
+        box.innerHTML = '<div class="empty">Cargando publicaciones...</div>';
+        const r = await fetch("/api/fundacion/encuestas", { cache: "no-store" }); const d = await r.json();
+        if (!r.ok) { box.innerHTML = `<div class="empty">${d.error || "No se pudieron cargar las publicaciones."}</div>`; return; }
+        const encuestasFuerza = (d.encuestas || []).filter((x) => x.fuerza === fuerzaActiva);
+        box.innerHTML = encuestasFuerza.length ? encuestasFuerza.map((x) => `<article class="record"><div class="record-line"><div><strong>${x.titulo}</strong><small>${x.fuerzaNombre} · ${x.estado}${x.fechaCierre ? ` · cierre ${new Date(x.fechaCierre).toLocaleString("es-CO")}` : " · sin fecha de cierre"}</small></div>${["borrador", "cerrada"].includes(x.estado) ? `<div><button class="btn btn-small publicar-borrador" data-id="${x.id}" data-titulo="${x.titulo}">📢 ${x.estado === "cerrada" ? "Volver a publicar" : "Publicar"}</button><button class="btn red btn-small eliminar-borrador" data-id="${x.id}">🗑️ Eliminar</button></div>` : `<span class="pill">🔒 activa</span>`}</div></article>`).join("") : `<div class="empty">No hay encuestas guardadas para ${nombresFuerza[fuerzaActiva] || fuerzaActiva}.</div>`;
+        box.querySelectorAll(".publicar-borrador").forEach((b) => b.addEventListener("click", () => abrirModalPublicar(b.dataset.id, b.dataset.titulo)));
+        box.querySelectorAll(".eliminar-borrador").forEach((b) => b.addEventListener("click", async () => { if (!confirm("¿Eliminar esta encuesta guardada?")) return; const r = await fetch(`/api/fundacion/encuestas/${encodeURIComponent(b.dataset.id)}`, { method: "DELETE" }); const d = await r.json(); if (!r.ok) return alert(d.error || "No se pudo eliminar."); cargarPublicadas(); }));
+      }
+      function abrirModalPublicar(id, titulo) { const modal = document.querySelector("#publicar-encuesta-modal"); const campoFecha = document.querySelector('#publicar-encuesta-form input[name="fechaCierre"]'); const minimoColombia = new Date(Date.now() + 60 * 1000 - 5 * 60 * 60 * 1000).toISOString().slice(0, 16); campoFecha.min = minimoColombia; document.querySelector('#publicar-encuesta-form input[name="id"]').value = id; document.querySelector("#publicar-encuesta-nombre").textContent = `Encuesta: ${titulo}`; document.querySelector("#publicar-encuesta-status").textContent = "Hora de Colombia (America/Bogota). Elige al menos un minuto después de la hora actual."; modal.classList.add("open"); }
+      async function cargarEncuestaExistente(fuerza) {
+        const r = await fetch("/api/fundacion/encuestas", { cache: "no-store" }); const d = await r.json();
+        if (!r.ok) { document.querySelector("#encuesta-status").textContent = d.error || "No se pudo cargar la encuesta."; return; }
+        const existente = (d.encuestas || []).find((x) => x.fuerza === fuerza);
+        if (existente) return cargarBorradorEnFormulario(existente.id);
+        const form = document.querySelector("#encuesta-form"); form.reset(); form.encuestaId.value = ""; form.fuerza.value = fuerza;
+        document.querySelector("#preguntas-encuesta").innerHTML = ""; numeroPreguntaEncuesta = 0; agregarPreguntaEncuesta();
+        document.querySelector("#encuesta-status").textContent = "Nueva configuración para esta facción. Se guardará una sola encuesta reutilizable.";
+      }
+      async function cargarBorradorEnFormulario(id) {
+        const r = await fetch(`/api/fundacion/encuestas/${encodeURIComponent(id)}`, { cache: "no-store" }); const d = await r.json();
+        if (!r.ok) return alert(d.error || "No se pudo cargar el borrador.");
+        const encuesta = d.encuesta; const form = document.querySelector("#encuesta-form");
+        form.encuestaId.value = encuesta.id; form.titulo.value = encuesta.titulo; form.descripcion.value = encuesta.descripcion || ""; form.fuerza.value = encuesta.fuerza; form.minimoAprobacion.value = encuesta.minimoAprobacion;
+        document.querySelector("#fuerza-seleccionada").textContent = nombresFuerza[encuesta.fuerza] || encuesta.fuerza;
+        document.querySelector("#preguntas-encuesta").innerHTML = ""; numeroPreguntaEncuesta = 0;
+        for (const p of encuesta.preguntas) { agregarPreguntaEncuesta(); const box = document.querySelector("#preguntas-encuesta .encuesta-pregunta:last-child"); box.querySelector(".texto-pregunta").value = p.texto; const tipo = box.querySelector(".tipo-pregunta"); tipo.value = p.tipo; tipo.dispatchEvent(new Event("change")); if (p.tipo === "cerrada") { const filas = [...box.querySelectorAll(".row")]; while (filas.length < p.opciones.length) { box.querySelector(".agregar-opcion").click(); filas.push(box.querySelectorAll(".row")[filas.length]); } [...box.querySelectorAll(".row")].forEach((fila, i) => { fila.querySelector(".texto-opcion").value = p.opciones[i] || ""; fila.querySelector(".correcta-opcion").checked = i === p.correcta; }); } }
+        mostrarVistaEncuesta("configurar"); document.querySelector("#encuesta-form").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      document.querySelector("#agregar-pregunta-encuesta").addEventListener("click", agregarPreguntaEncuesta);
+      document.querySelector("#actualizar-encuestas").addEventListener("click", cargarEncuestas);
+      document.querySelector("#actualizar-publicadas").addEventListener("click", cargarPublicadas);
+      document.querySelectorAll("#encuestas-subnav [data-encuesta-vista]").forEach((b) => b.addEventListener("click", () => mostrarVistaEncuesta(b.dataset.encuestaVista)));
+      const nombresFuerza = { policia_nacional: "Policía Nacional", copes: "COPES", ejercito: "Ejército", fiscalia: "Fiscalía" };
+      let fuerzaActiva = "policia_nacional";
+      function seleccionarFuerza(fuerza) { fuerzaActiva = fuerza; document.querySelector("#fuerzas-menu").hidden = true; document.querySelector("#encuestas-panel").hidden = false; document.querySelector("#fuerza-seleccionada").textContent = nombresFuerza[fuerza] || fuerza; document.querySelector('#encuesta-form input[name="fuerza"]').value = fuerzaActiva; mostrarVistaEncuesta("configurar"); cargarEncuestaExistente(fuerzaActiva); }
+      document.querySelectorAll("[data-force-select]").forEach((b) => b.addEventListener("click", () => seleccionarFuerza(b.dataset.forceSelect)));
+      document.querySelector("#volver-fuerzas").addEventListener("click", () => { document.querySelector("#encuestas-panel").hidden = true; document.querySelector("#fuerzas-menu").hidden = false; });
+      document.querySelector("#encuesta-form").addEventListener("submit", async (event) => { event.preventDefault(); const form = event.currentTarget; const preguntas = [...document.querySelectorAll(".encuesta-pregunta")].map((box) => { const tipo = box.querySelector(".tipo-pregunta").value; const p = { tipo, texto: box.querySelector(".texto-pregunta").value.trim() }; if (tipo === "cerrada") { const filas = [...box.querySelectorAll(".row")]; p.opciones = filas.map((x) => x.querySelector(".texto-opcion").value.trim()); p.correcta = filas.findIndex((x) => x.querySelector(".correcta-opcion").checked); if (p.correcta < 0) throw new Error("Marca una respuesta correcta en cada pregunta cerrada."); } return p; }); if (!preguntas.length) { document.querySelector("#encuesta-status").textContent = "Agrega al menos una pregunta."; return; } form.querySelector('input[name="fuerza"]').value = fuerzaActiva; const body = Object.fromEntries(new FormData(form)); body.fuerza = fuerzaActiva; body.preguntas = preguntas; delete body.fechaCierre; const id = form.encuestaId.value; const r = await fetch(id ? `/api/fundacion/encuestas/${encodeURIComponent(id)}` : "/api/fundacion/encuestas", { method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); const d = await r.json(); document.querySelector("#encuesta-status").textContent = r.ok ? `✅ Encuesta de ${nombresFuerza[fuerzaActiva]} guardada correctamente.` : `❌ ${d.error || "No se pudo guardar."}`; if (r.ok) { form.encuestaId.value = d.encuesta.id; cargarPublicadas(); } });
+      document.querySelector("#cerrar-publicar-encuesta").addEventListener("click", () => document.querySelector("#publicar-encuesta-modal").classList.remove("open"));
+      document.querySelector("#publicar-encuesta-modal").addEventListener("click", (event) => { if (event.target.id === "publicar-encuesta-modal") event.currentTarget.classList.remove("open"); });
+      document.querySelector("#publicar-encuesta-form").addEventListener("submit", async (event) => { event.preventDefault(); const form = event.currentTarget; const status = document.querySelector("#publicar-encuesta-status"); status.textContent = "Publicando..."; const r = await fetch(`/api/fundacion/encuestas/${encodeURIComponent(form.id.value)}/publicar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fechaCierre: form.fechaCierre.value }) }); const d = await r.json(); if (!r.ok) { status.textContent = `❌ ${d.error || "No se pudo publicar."}`; return; } status.textContent = "✅ Publicada y anunciada en Discord."; setTimeout(() => { document.querySelector("#publicar-encuesta-modal").classList.remove("open"); cargarPublicadas(); }, 500); });
+
+      const VERIFIED_ICON = "https://cdn-icons-png.flaticon.com/512/6711/6711626.png";
+      let twitterPagina = 1;
+      const TWITTER_POR_PAGINA = 10;
+      let twitterCuentas = [];
+      function escaparHtml(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+      }
+      function pintarCuentasTwitter() {
+        const box = document.querySelector("#twitter-cuentas");
+        document.querySelector(".twitter-pagination")?.remove();
+        const totalPaginas = Math.max(1, Math.ceil(twitterCuentas.length / TWITTER_POR_PAGINA));
+        twitterPagina = Math.min(Math.max(1, twitterPagina), totalPaginas);
+        const inicio = (twitterPagina - 1) * TWITTER_POR_PAGINA;
+        const pagina = twitterCuentas.slice(inicio, inicio + TWITTER_POR_PAGINA);
+        box.innerHTML = pagina.length
+          ? pagina.map((c) => `<article class="product"><div class="twitter-account"><img src="${escaparHtml(c.avatar_url || "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_1280.png")}" alt=""><div><h3>${escaparHtml(c.nombre || "Sin nombre")} ${Number(c.verificado) ? `<img class="verified-icon" src="${VERIFIED_ICON}" alt="Verificado">` : ""}</h3><p>@${escaparHtml(c.discord_id)}</p></div></div><div class="twitter-actions"><button class="btn ${Number(c.verificado) ? "red" : "gold"}" data-verify-twitter="${escaparHtml(c.discord_id)}">${Number(c.verificado) ? "Quitar verificado" : "✓ Verificar"}</button><button class="btn red" data-delete-twitter="${escaparHtml(c.discord_id)}">🗑️ Eliminar cuenta</button></div></article>`).join("")
+          : '<div class="empty">No hay cuentas Twitter registradas.</div>';
+        if (twitterCuentas.length > TWITTER_POR_PAGINA) {
+          box.insertAdjacentHTML("afterend", `<div class="twitter-pagination"><button class="btn secondary" id="twitter-anterior" ${twitterPagina <= 1 ? "disabled" : ""}>← Anterior</button><span class="twitter-page-label">Página ${twitterPagina} de ${totalPaginas}</span><button class="btn secondary" id="twitter-siguiente" ${twitterPagina >= totalPaginas ? "disabled" : ""}>Siguiente →</button></div>`);
+          document.querySelector("#twitter-anterior").addEventListener("click", () => { twitterPagina -= 1; pintarCuentasTwitter(); });
+          document.querySelector("#twitter-siguiente").addEventListener("click", () => { twitterPagina += 1; pintarCuentasTwitter(); });
+        }
+        box.querySelectorAll("[data-verify-twitter]").forEach((button) => button.addEventListener("click", () => cambiarVerificacion(button.dataset.verifyTwitter, button)));
+        box.querySelectorAll("[data-delete-twitter]").forEach((button) => button.addEventListener("click", () => eliminarCuentaTwitter(button.dataset.deleteTwitter, button)));
+      }
+      async function cargarTwitterFundacion() {
+        const box = document.querySelector("#twitter-cuentas");
+        if (!box) return;
+        document.querySelector(".twitter-pagination")?.remove();
+        box.innerHTML = '<div class="empty">Cargando cuentas Twitter...</div>';
+        try {
+          const r = await fetch("/api/fundacion/twitter", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "No se pudieron cargar las cuentas.");
+          twitterCuentas = d.cuentas || [];
+          twitterPagina = 1;
+          pintarCuentasTwitter();
+        } catch (error) {
+          box.innerHTML = `<div class="empty error">❌ ${error.name === "TimeoutError" ? "La carga tardó demasiado. Recarga el panel." : escaparHtml(error.message)}</div>`;
+        }
+      }
+      async function cambiarVerificacion(discordId, button) {
+        button.disabled = true;
+        try {
+          const activar = button.textContent.includes("Verificar");
+          const r = await fetch(`/api/fundacion/twitter/${encodeURIComponent(discordId)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ verificado: activar }) });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "No se pudo actualizar.");
+          document.querySelector("#twitter-status").textContent = activar ? "✅ Cuenta verificada." : "✅ Verificación retirada.";
+          const cuenta = twitterCuentas.find((x) => String(x.discord_id) === String(discordId));
+          if (cuenta) cuenta.verificado = activar ? 1 : 0;
+          pintarCuentasTwitter();
+        } catch (error) { document.querySelector("#twitter-status").textContent = `❌ ${error.message}`; button.disabled = false; }
+      }
+      async function eliminarCuentaTwitter(discordId, button) {
+        const cuenta = twitterCuentas.find((x) => String(x.discord_id) === String(discordId));
+        const nombre = cuenta?.nombre || discordId;
+        if (!confirm(`¿Eliminar la cuenta Twitter de ${nombre}? También se eliminarán sus publicaciones, comentarios, likes y seguimientos. Esta acción no se puede deshacer.`)) return;
+        button.disabled = true;
+        try {
+          const r = await fetch(`/api/fundacion/twitter/${encodeURIComponent(discordId)}`, { method: "DELETE" });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "No se pudo eliminar la cuenta.");
+          twitterCuentas = twitterCuentas.filter((x) => String(x.discord_id) !== String(discordId));
+          document.querySelector("#twitter-status").textContent = "✅ Cuenta eliminada junto con sus datos Twitter.";
+          pintarCuentasTwitter();
+        } catch (error) {
+          document.querySelector("#twitter-status").textContent = `❌ ${error.message}`;
+          button.disabled = false;
+        }
+      }
+      document.querySelector('[data-view="twitter"]').addEventListener("click", cargarTwitterFundacion);
+      async function iniciar() {
+        const auth = await fetch("/api/usuario", { cache: "no-store" });
+        if (!auth.ok) {
+          location.href = "/index.html";
+          return;
+        }
+        const a = await auth.json();
+        if (a.redireccion) {
+          location.href = a.redireccion;
+          return;
+        }
+        if (a.estaEnServidor === false) {
+          location.href = "/no-estas-en-el-servidor.html";
+          return;
+        }
+        if (!a.fundacionAutorizada) {
+          document.body.innerHTML =
+            '<main class="wrap"><section class="section"><h1>Acceso denegado</h1><p>No tienes el rol Fundación autorizado.</p><a class="back" href="/dashboard-user.html">Volver</a></section></main>';
+          return;
+        }
+        document.querySelector("#fundador-nombre").textContent =
+          a.usuario?.nombre || a.usuario?.username || "fundador";
+        const r = await fetch("/api/fundacion/usuarios", { cache: "no-store" }),
+          d = await r.json();
+        if (!r.ok) {
+          if (d.redirect) {
+            location.href = d.redirect;
+            return;
+          }
+          throw new Error(d.error || "No se pudieron cargar los usuarios");
+        }
+        usuarios = d.usuarios || [];
+        document.querySelectorAll("#dinero .picker").forEach((p) => {
+          const form = p.closest("form");
+          configurarPicker(p, (u) => seleccionarEnForm(form, u));
+        });
+        const addRoot = document.querySelector("#agregar-usuario");
+        configurarPicker(addRoot, (u) => {
+          addRoot.querySelector(".user-search").value = u.nombre || u.username;
+          addRoot
+            .querySelectorAll('input[name="discordId"]')
+            .forEach((x) => (x.value = u.id));
+          document.querySelector("#add-behavior-selected").textContent =
+            `✅ ${u.nombre || u.username} · ${u.id}`;
+        });
+        configurarComportamiento();
+        cargarCatalogo();
+        cargarTwitterFundacion();
+      }
+      let temporizadorCierre = setTimeout(
+        () => {
+          window.location.href = "/cerrar-sesion?automatico=1";
+        },
+        5 * 60 * 1000,
+      );
+      ["click", "keydown", "mousemove", "scroll", "touchstart"].forEach(
+        (evento) =>
+          document.addEventListener(
+            evento,
+            () => {
+              clearTimeout(temporizadorCierre);
+              temporizadorCierre = setTimeout(
+                () => {
+                  window.location.href = "/cerrar-sesion?automatico=1";
+                },
+                5 * 60 * 1000,
+              );
+            },
+            { passive: true },
+          ),
+      );
+      iniciar();
+    </script>
+  </body>
+</html>
